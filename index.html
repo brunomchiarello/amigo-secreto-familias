@@ -160,7 +160,7 @@ th{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute
       <input id="k-pass" type="password" autocomplete="new-password"></div>
     <div class="field"><label for="k-pass2">Repita a senha</label>
       <input id="k-pass2" type="password" autocomplete="new-password"></div>
-    <div class="tip" style="margin-bottom:14px">O administrador deste site consegue ver o nome da família, o e-mail e os nomes dos participantes, mas <b>não consegue ver quem tirou quem</b> sem a sua senha. Use uma senha longa e só sua.</div>
+    <div class="tip" style="margin-bottom:14px">O administrador deste site consegue ver o nome da família, o e-mail e os nomes dos participantes, mas o resultado de cada pessoa fica trancado com o número do celular dela e a sua senha. Use uma senha longa e só sua.</div>
     <div id="k-err" class="err" role="alert"></div>
     <button id="k-btn" class="btn block" type="submit">Criar minha família</button>
   </form>
@@ -346,6 +346,12 @@ Lucas (neto); 48991114444"></textarea>
       <div id="m-summary"></div>
       <div id="m-list" class="list" style="margin-top:16px"></div>
     </section>
+    <section class="card">
+      <h2 style="margin:0 0 6px">Quem já escreveu a lista de desejos</h2>
+      <p class="small muted" style="margin:0 0 14px">Mostra quem já preencheu a lista. O que cada pessoa escreveu não aparece aqui.</p>
+      <div id="m-wsummary"></div>
+      <div id="m-wlist" class="list" style="margin-top:16px"></div>
+    </section>
   </div>
 
   <!-- auditoria -->
@@ -381,7 +387,7 @@ var BASE_URL = (function(){
 var BACKEND = "https://script.google.com/macros/s/AKfycbyuYuQczzBDK1ICJx55kNFO2kgUaH5T-sT0gGwugCyJFq6nm0ZUZtcdNA2zEQVC0iKVcg/exec";
 var TITULO = "Amigo Secreto";
 var SK = "as2.", STORE = "as2.v1", famId = "", adminH = "";
-var ITER = 120000;
+var ITER = 300000;
 var te = new TextEncoder(), td = new TextDecoder();
 function $(s){ return document.querySelector(s); }
 
@@ -521,13 +527,18 @@ async function route(){
   if((m=/^org\.([a-z0-9-]+)$/.exec(h))){ kind="org"; id=m[1]; }
   else if((m=/^esqueci\.([a-z0-9-]+)$/.exec(h))){ kind="reset"; id=m[1]; }
   else if((m=/^([a-z0-9-]+)\.(as[a-z2-7]{40,})$/.exec(h))){ kind="guest"; id=m[1]; code=m[2]; }
+  else if((m=/^([a-z0-9]+(?:-[a-z0-9]+)+)\.([a-z2-7]{6,12})$/.exec(h))){ kind="guest"; id=m[1]; code=null; var sid=m[2]; }
   if(!kind){ FAM=null; applyFam(); show("#v-home"); return; }
   show("#v-load");
-  var fam=null, falhou=false;
-  try{ fam=await loadFamily(id); }catch(e){ falhou=true; }
+  var fam=null, falhou=false, resolvido=null;
+  var tarefas=[loadFamily(id).then(function(f){ fam=f; }, function(){ falhou=true; })];
+  if(kind==="guest" && !code) tarefas.push(api({acao:"link", id:sid}).then(function(j){ if(j.ok&&/^as[a-z2-7]{40,}$/.test(String(j.code))) resolvido=String(j.code); }, function(){}));
+  await Promise.all(tarefas);
   if(my!==routeSeq) return;
   if(kind==="guest"){
-    FAM=fam; setFamId(id); applyFam(); show("#v-guest"); initGuest(code); return;
+    FAM=fam; setFamId(id); applyFam(); show("#v-guest"); initGuest(code||resolvido);
+    if(!code && !resolvido){ $("#g-err").textContent="Não achei o seu link. Confira se ele está completo ou peça para quem organizou reenviar."; $("#g-btn").disabled=true; }
+    return;
   }
   if(!fam){
     $("#nf-msg").textContent = falhou ? "Não consegui falar com o servidor agora. Tente de novo em instantes." : "Confira se o código “"+id+"” está certo.";
@@ -674,7 +685,7 @@ $("#r-s2").addEventListener("submit", async function(e){
 /* ---------- participante ---------- */
 var guestCode=null, guestData=null;
 function initGuest(code){
-  guestCode=code; guestData=null;
+  guestCode=code; guestData=null; $("#g-btn").disabled=false;
   $("#g-form").classList.remove("hidden");
   $("#g-hello").classList.add("hidden");
   $("#g-reveal").classList.add("hidden");
@@ -947,7 +958,7 @@ async function doDraw(){
       if(state.dt) payload.t=state.dt;
       if(state.vl) payload.v=state.vl;
       var code=await lock(payload, ps[i].tel);
-      links.push({nome:ps[i].nome, tel:ps[i].tel, code:code, sent:false});
+      links.push({nome:ps[i].nome, tel:ps[i].tel, code:code, sid:b32enc(randBytes(5)), sent:false});
       bar.style.width=Math.round((i+1)/ps.length*100)+"%";
     }
   }catch(e){
@@ -960,14 +971,15 @@ async function doDraw(){
   var pacote=null;
   try{
     pacote=await lockPw({ts:ts, drawnAt:drawnAt, ev:state.ev||"", dt:state.dt||"", vl:state.vl||"",
-      links:links.map(function(l){ return {nome:l.nome, tel:l.tel, code:l.code}; }), audit:audit}, adminPw);
+      links:links.map(function(l){ return {nome:l.nome, tel:l.tel, code:l.code, sid:l.sid}; }), audit:audit}, adminPw);
   }catch(e){}
   audit=null;
-  state.links=links; state.drawId=drawId; state.ts=ts; state.drawnAt=drawnAt; state.pacote=pacote; delete state.audit;
+  state.links=links; state.drawId=drawId; state.ts=ts; state.drawnAt=drawnAt; state.pacote=pacote; state.short=false; delete state.audit;
   save(state);
   if(pacote){
-    post({tipo:"sorteio", familia:famId, h:adminH, sorteio:drawId, ts:ts, participantes:links.map(function(l){ return l.nome; }).join(", "), pacote:pacote})
+    post({tipo:"sorteio", familia:famId, h:adminH, sorteio:drawId, ts:ts, participantes:links.map(function(l){ return l.nome; }).join(", "), pacote:pacote}, false)
       .then(function(ok){ setSync(ok ? "✓ Sorteio enviado para a planilha." : "⚠ Não consegui guardar na planilha. Confira a internet e sorteie de novo.", !ok); });
+    publicarLinks(drawId, links);
   }
   btn.disabled=false; btn.textContent="🎲 Sortear e gerar os links";
   setTimeout(function(){ prog.classList.add("hidden"); }, 600);
@@ -985,7 +997,8 @@ async function sync(){
     var pack=await unlockPw(String(u.pacote), adminPw);
     var sentPrev={};
     if(state.drawId===u.sorteio) (state.links||[]).forEach(function(l){ if(l.sent) sentPrev[l.nome]=1; });
-    state.links=pack.links.map(function(l){ return {nome:l.nome, tel:l.tel, code:l.code, sent:!!sentPrev[l.nome]}; });
+    state.links=pack.links.map(function(l){ return {nome:l.nome, tel:l.tel, code:l.code, sid:l.sid, sent:!!sentPrev[l.nome]}; });
+    state.short=await checkShort(state.links);
     state.drawId=String(u.sorteio); state.ts=pack.ts; state.drawnAt=pack.drawnAt; state.pacote=String(u.pacote);
     state.ev=pack.ev; state.dt=pack.dt; state.vl=pack.vl; delete state.audit;
     save(state); fillEventInputs(); renderItems();
@@ -1015,9 +1028,14 @@ function cobrarMsg(it){
   var ev=state.ev||TITULO;
   return "Oi, "+it.nome+"! 😉\n\nVocê ainda não viu quem tirou no *"+ev+"*.\n\nToque no link, digite o número do seu celular e descubra:\n"+linkFor(it)+"\n\n🤫 Não conte para ninguém!";
 }
+function cobrarDesejoMsg(it){
+  var ev=state.ev||TITULO;
+  return "Oi, "+it.nome+"! 🎀\n\nAinda falta você escrever a sua *lista de desejos* no *"+ev+"*. Assim quem tirou você sabe o que te dar de presente.\n\nToque no link, digite o número do seu celular e escreva a sua lista:\n"+linkFor(it);
+}
 function note(box, txt, cls){ var p=document.createElement("p"); p.className=cls||"muted"; p.textContent=txt; box.appendChild(p); }
 async function loadTracking(){
-  var sum=$("#m-summary"), list=$("#m-list"); sum.textContent=""; list.textContent="";
+  var sum=$("#m-summary"), list=$("#m-list"), wsum=$("#m-wsummary"), wlist=$("#m-wlist");
+  sum.textContent=""; list.textContent=""; wsum.textContent=""; wlist.textContent="";
   if(!hasBackend()){ note(sum,"A planilha de controle ainda não está conectada, então não dá para acompanhar.","bad"); return; }
   note(sum,"Carregando…");
   var data;
@@ -1033,9 +1051,29 @@ async function loadTracking(){
     if(!first[k] || new Date(x.quando)<new Date(first[k])) first[k]=x.quando;
     if(x.acao==="salvou imagem") saved[k]=true;
   });
-  var total=state.links.length, done=state.links.filter(function(it){ return first[it.nome.toLowerCase()]; }).length;
+  renderStatus(sum, list, {
+    labels:["já revelaram","faltam"],
+    done:function(it){ return first[it.nome.toLowerCase()]; },
+    ok:function(it){ var k=it.nome.toLowerCase(); return "✓ Revelou em "+fmtWhen(first[k])+(saved[k]?" · salvou a imagem":""); },
+    wait:function(it){ return "⏳ Ainda não revelou"+(it.sent?" (link enviado)":" (link não enviado)"); },
+    msg:cobrarMsg, btn:"Cobrar no WhatsApp"
+  });
+  if(!Array.isArray(data.desejos)){
+    note(wsum,"Para acompanhar as listas de desejos, atualize o código da planilha (Apps Script) e crie uma nova versão da implantação.","bad"); return;
+  }
+  var wrote={}; data.desejos.forEach(function(n){ wrote[String(n).toLowerCase()]=true; });
+  renderStatus(wsum, wlist, {
+    labels:["já escreveram","faltam"],
+    done:function(it){ return wrote[it.nome.toLowerCase()]; },
+    ok:function(){ return "✓ Já escreveu a lista de desejos"; },
+    wait:function(it){ return "⏳ Ainda não escreveu"+(first[it.nome.toLowerCase()]?" (já revelou)":" (nem revelou ainda)"); },
+    msg:cobrarDesejoMsg, btn:"Cobrar lista no WhatsApp"
+  });
+}
+function renderStatus(sum, list, o){
+  var total=state.links.length, done=state.links.filter(function(it){ return o.done(it); }).length;
   var stats=document.createElement("div"); stats.className="stats";
-  [[done,"já revelaram",""],[total-done,"faltam",(total-done)?"warn":""],[Math.round(done/total*100)+"%","concluído",""]].forEach(function(a){
+  [[done,o.labels[0],""],[total-done,o.labels[1],(total-done)?"warn":""],[Math.round(done/total*100)+"%","concluído",""]].forEach(function(a){
     var d=document.createElement("div"); d.className="stat "+a[2];
     var b=document.createElement("b"); b.textContent=a[0]; var sp=document.createElement("span"); sp.textContent=a[1];
     d.appendChild(b); d.appendChild(sp); stats.appendChild(d);
@@ -1043,21 +1081,21 @@ async function loadTracking(){
   sum.appendChild(stats);
   var pr=document.createElement("div"); pr.className="progress"; var bar=document.createElement("i"); bar.style.width=Math.round(done/total*100)+"%"; pr.appendChild(bar); sum.appendChild(pr);
   var items=state.links.slice().sort(function(a,b){
-    var fa=!!first[a.nome.toLowerCase()], fb=!!first[b.nome.toLowerCase()];
+    var fa=!!o.done(a), fb=!!o.done(b);
     return fa===fb ? a.nome.localeCompare(b.nome,"pt-BR") : (fa?1:-1);
   });
   items.forEach(function(it){
-    var k=it.nome.toLowerCase(), when=first[k];
-    var row=document.createElement("div"); row.className="item"+(when?" sent":"");
+    var ok=!!o.done(it);
+    var row=document.createElement("div"); row.className="item"+(ok?" sent":"");
     var who=document.createElement("div"); who.className="who";
     var b=document.createElement("b"); b.textContent=it.nome;
-    var st=document.createElement("span"); st.className="status "+(when?"ok":"wait");
-    st.textContent= when ? ("✓ Revelou em "+fmtWhen(when)+(saved[k]?" · salvou a imagem":"")) : ("⏳ Ainda não revelou"+(it.sent?" (link enviado)":" (link não enviado)"));
+    var st=document.createElement("span"); st.className="status "+(ok?"ok":"wait");
+    st.textContent= ok ? o.ok(it) : o.wait(it);
     who.appendChild(b); who.appendChild(st); row.appendChild(who);
-    if(!when && (state.base||BASE_URL)){
+    if(!ok && (state.base||BASE_URL)){
       var wa=document.createElement("a"); wa.className="btn wa sm"; wa.target="_blank"; wa.rel="noopener";
-      wa.href="https://wa.me/"+waNumber(it.tel)+"?text="+encodeURIComponent(cobrarMsg(it));
-      wa.textContent="Cobrar no WhatsApp"; row.appendChild(wa);
+      wa.href="https://wa.me/"+waNumber(it.tel)+"?text="+encodeURIComponent(o.msg(it));
+      wa.textContent=o.btn; row.appendChild(wa);
     }
     list.appendChild(row);
   });
@@ -1093,7 +1131,24 @@ $("#u-form").addEventListener("submit", async function(e){
   $("#u-form").classList.add("hidden"); $("#u-out").classList.remove("hidden");
 });
 
-function linkFor(it){ return (state.base||BASE_URL).replace(/#.*$/,"")+"#"+famId+"."+it.code; }
+function linkFor(it){ return (state.base||BASE_URL).replace(/#.*$/,"")+"#"+famId+"."+((state.short&&it.sid)?it.sid:it.code); }
+async function checkShort(links){
+  var l=(links||[]).filter(function(x){ return x.sid; })[0];
+  if(!l) return false;
+  for(var i=0;i<6;i++){
+    try{ var j=await api({acao:"link", id:l.sid}); if(j.ok) return true; }catch(x){}
+    await sleep(1500);
+  }
+  return false;
+}
+async function publicarLinks(drawId, links){
+  if(!hasBackend()) return;
+  await post({tipo:"links", familia:famId, h:adminH, sorteio:drawId, links:links.map(function(l){ return {sid:l.sid, code:l.code}; })}, false);
+  var ok=await checkShort(links);
+  if(state.drawId!==drawId) return;
+  state.short=ok; save(state); renderItems();
+  if(!ok) setSync("⚠ Não consegui criar os links curtos. Os links longos funcionam normalmente.", true);
+}
 function msgFor(it){
   var ev=state.ev||TITULO;
   return "Oi, "+it.nome+"! 🎁\n\nVocê está no *"+ev+"*!\n\nToque no link abaixo, digite o número do seu celular e descubra quem você tirou:\n"+linkFor(it)+"\n\n🤫 Não conte para ninguém!";
