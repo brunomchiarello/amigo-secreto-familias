@@ -344,6 +344,7 @@ Lucas (neto); 48991114444"></textarea>
   <section id="a-send" class="card hidden">
     <h2>4. Enviar pelo WhatsApp</h2>
     <p id="a-drawn" class="small muted"></p>
+    <div id="a-shortbox" class="hidden" style="margin:0 0 12px"><button id="a-short" class="btn ghost sm" type="button">🔗 Criar links curtos</button> <span id="a-shortmsg" class="small muted"></span></div>
     <div class="field">
       <label for="a-base">Endereço desta página</label>
       <input id="a-base" spellcheck="false">
@@ -1179,6 +1180,13 @@ async function checkShort(links){
   }
   return false;
 }
+$("#a-short").addEventListener("click", async function(){
+  var b=this, m=$("#a-shortmsg"); b.disabled=true; m.className="small muted"; m.textContent="Criando…";
+  await publicarLinks(state.drawId, state.links);
+  b.disabled=false;
+  if(state.short){ m.textContent=""; setSync("✓ Links curtos criados. Reenvie os links para quem ainda não abriu.", false); }
+  else { m.className="small bad"; m.textContent="Não consegui. Confira se o código da planilha foi atualizado e uma nova versão foi implantada."; }
+});
 async function publicarLinks(drawId, links){
   if(!hasBackend()) return;
   await post({tipo:"links", familia:famId, h:adminH, sorteio:drawId, links:links.map(function(l){ return {sid:l.sid, code:l.code, nome:l.nome}; })}, false);
@@ -1202,6 +1210,8 @@ function renderItems(){
     box.appendChild(w);
   }
   var sent=state.links.filter(function(x){ return x.sent; }).length;
+  var temSid=state.links.some(function(x){ return x.sid; });
+  $("#a-shortbox").classList.toggle("hidden", !(hasBackend() && temSid && !state.short));
   $("#a-drawn").textContent="Sorteio feito em "+(state.drawnAt||"")+" · "+sent+" de "+state.links.length+" enviados";
   state.links.forEach(function(it,i){
     var row=document.createElement("div"); row.className="item"+(it.sent?" sent":"");
