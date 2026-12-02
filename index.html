@@ -958,17 +958,25 @@ function check(){
   box.appendChild(sum); box.appendChild(t);
   $("#a-draw").disabled = problems>0 || parsed.length<3;
 }
+/* Sorteio em um único círculo: embaralha a ordem de todo mundo e cada pessoa
+   tira a próxima da fila (a última tira a primeira). Assim ninguém tira a si
+   mesmo, ninguém tira quem o tirou (com 3 ou mais) e nunca fecha um grupinho
+   no meio: sempre dá uma volta completa. Pessoas do mesmo grupo não ficam lado a lado. */
 function sortear(ps){
-  var n=ps.length, idx=[];
-  for(var i=0;i<n;i++) idx.push(i);
+  var n=ps.length, ord=[];
+  for(var i=0;i<n;i++) ord.push(i);
   for(var t=0;t<20000;t++){
-    for(var a=n-1;a>0;a--){ var j=rand(a+1); var tmp=idx[a]; idx[a]=idx[j]; idx[j]=tmp; }
+    for(var a=n-1;a>0;a--){ var j=rand(a+1); var tmp=ord[a]; ord[a]=ord[j]; ord[j]=tmp; }
     var ok=true;
-    for(var g=0;g<n;g++){
-      var r=idx[g];
-      if(r===g || (ps[g].grupo && ps[g].grupo===ps[r].grupo)){ ok=false; break; }
+    for(var k=0;k<n;k++){
+      var x=ps[ord[k]], y=ps[ord[(k+1)%n]];
+      if(x.grupo && x.grupo===y.grupo){ ok=false; break; }
     }
-    if(ok) return idx.slice();
+    if(ok){
+      var res=new Array(n);
+      for(var m=0;m<n;m++) res[ord[m]]=ord[(m+1)%n];
+      return res;
+    }
   }
   return null;
 }
