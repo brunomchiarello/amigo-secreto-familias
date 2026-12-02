@@ -1045,6 +1045,9 @@ async function sync(){
   } else if(state.drawId && d && d.sorteio!==state.drawId){
     d=await getData(state.drawId);
   }
+  if(!state.short && state.links && state.links.some(function(l){ return l.sid; })){
+    if(await checkShort(state.links, 1)){ state.short=true; save(state); renderItems(); }
+  }
   return d;
 }
 
@@ -1171,12 +1174,12 @@ $("#u-form").addEventListener("submit", async function(e){
 });
 
 function linkFor(it){ return (state.base||BASE_URL).replace(/#.*$/,"")+"#"+famId+"."+((state.short&&it.sid)?it.sid:it.code); }
-async function checkShort(links){
+async function checkShort(links, tries){
   var l=(links||[]).filter(function(x){ return x.sid; })[0];
   if(!l) return false;
-  for(var i=0;i<6;i++){
+  for(var i=0;i<(tries||10);i++){
     try{ var j=await api({acao:"link", id:l.sid}); if(j.ok) return true; }catch(x){}
-    await sleep(1500);
+    if(i<(tries||10)-1) await sleep(2000);
   }
   return false;
 }
