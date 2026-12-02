@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amigo Secreto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6efe2; --ink:#1d2a24; --muted:#5b685f; --green:#1f4d3a; --green2:#2b6a50;
+  --red:#b3322a; --gold:#d6a23e; --card:#fffdf8; --line:#e2d8c4; --wa:#1f9e55;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif;font-size:18px;line-height:1.5;
+  background-image:radial-gradient(circle at 12% 8%,rgba(214,162,62,.14) 0 120px,transparent 121px),
+  radial-gradient(circle at 92% 30%,rgba(179,50,42,.08) 0 160px,transparent 161px);min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:28px 20px 60px}
+.wrap.wide{max-width:820px}
+h1,h2{font-family:Fraunces,Georgia,serif;color:var(--green);line-height:1.15;margin:0 0 8px}
+h1{font-size:34px;font-weight:800}
+h2{font-size:22px;font-weight:600}
+p{margin:0 0 12px}
+.muted{color:var(--muted)}
+.small{font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin:18px 0;box-shadow:0 2px 0 rgba(31,77,58,.05)}
+.ribbon{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--red);margin-bottom:10px}
+.gift{width:64px;height:64px;display:block;margin:0 0 14px}
+label{display:block;font-weight:700;margin:0 0 6px}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:12px;padding:12px 14px;outline:none}
+input:focus,textarea:focus{border-color:var(--green2)}
+textarea{min-height:190px;resize:vertical;font-size:16px;line-height:1.6}
+.phone{font-size:28px;font-weight:800;letter-spacing:.04em;text-align:center;padding:16px}
+.row{display:grid;gap:12px;grid-template-columns:1fr 1fr 1fr}
+@media (max-width:620px){.row{grid-template-columns:1fr}}
+.field{margin-bottom:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:800;border:0;border-radius:14px;
+  padding:14px 22px;min-height:56px;cursor:pointer;text-decoration:none;background:var(--green);color:#fff;transition:transform .08s,background .15s}
+.btn:hover{background:var(--green2)}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.block{width:100%;font-size:20px}
+.btn.ghost{background:transparent;color:var(--green);border:2px solid var(--line)}
+.btn.ghost:hover{background:#f1eadb}
+.btn.red{background:var(--red)}
+.btn.wa{background:var(--wa)}
+.btn.sm{min-height:44px;padding:8px 14px;font-size:15px;border-radius:11px}
+.err{color:var(--red);font-weight:700;margin-top:10px;min-height:1.5em}
+.ok{color:var(--green2);font-weight:700}
+.hidden{display:none!important}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.bad{color:var(--red);font-weight:700}
+.pill{display:inline-block;background:#efe6d2;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700;color:var(--muted)}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.item .who{flex:1 1 180px;min-width:0}
+.item .who b{display:block;font-size:18px}
+.item .who span{font-size:14px;color:var(--muted)}
+.item.sent{background:#f1f7f2;border-color:#cfe3d5}
+.reveal{text-align:center;padding:34px 22px;background:linear-gradient(160deg,var(--green),#173b2c);color:#fff;border:0;position:relative;overflow:hidden}
+.reveal h2{color:#f5e6c4}
+.reveal .name{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:clamp(40px,11vw,64px);line-height:1.05;margin:14px 0 18px;color:#fff;
+  animation:pop .7s cubic-bezier(.2,1.4,.4,1) both}
+.reveal .meta{color:#d8e6dc;font-size:17px}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.conf{position:absolute;top:-12px;width:10px;height:16px;border-radius:2px;animation:fall 2.8s linear forwards;opacity:.9}
+@keyframes fall{to{transform:translateY(560px) rotate(540deg);opacity:0}}
+.tip{background:#fbf4e4;border-left:4px solid var(--gold);padding:12px 14px;border-radius:8px;font-size:16px}
+.steps{margin:0;padding-left:22px}
+.steps li{margin-bottom:6px}
+.foot{text-align:center;margin-top:26px;font-size:14px}
+.foot a{color:var(--muted)}
+.polaroid{background:#fff;padding:10px 10px 12px;border-radius:6px;box-shadow:0 10px 24px rgba(31,40,30,.18),0 2px 4px rgba(0,0,0,.08);
+  transform:rotate(-2.5deg);width:min(260px,70%);margin:6px auto 22px;position:relative}
+.polaroid img{display:block;width:100%;height:auto;max-height:320px;object-fit:contain;border-radius:3px;background:#faf6ec}
+.polaroid figcaption{font-family:Fraunces,Georgia,serif;font-weight:600;color:var(--green);text-align:center;font-size:16px;margin-top:8px}
+.polaroid::before{content:"";position:absolute;top:-12px;left:50%;width:70px;height:22px;margin-left:-35px;background:rgba(214,162,62,.55);transform:rotate(3deg);border-radius:2px}
+.polaroid.mini{width:120px;margin:0;transform:rotate(3deg);padding:6px 6px 8px;flex:none}
+.polaroid.mini::before{width:44px;margin-left:-22px;height:16px;top:-8px}
+.sub{font-family:Fraunces,Georgia,serif;font-size:19px;color:var(--muted);font-weight:600;margin:-2px 0 6px;line-height:1.3}
+.sub em{font-style:italic;font-weight:600;font-size:16px;display:block;margin-top:2px}
+.hero{text-align:center}
+.hero .ribbon{justify-content:center}
+.adminhead{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.adminhead>div{flex:1 1 300px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 4px}
+.tab{font:inherit;font-weight:800;font-size:16px;border:2px solid var(--line);background:var(--card);color:var(--green);border-radius:99px;padding:10px 18px;cursor:pointer}
+.tab.on{background:var(--green);border-color:var(--green);color:#fff}
+.stats{display:flex;gap:12px;flex-wrap:wrap}
+.stat{flex:1 1 140px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.stat b{display:block;font-family:Fraunces,Georgia,serif;font-size:34px;line-height:1.1;color:var(--green)}
+.stat span{font-size:14px;color:var(--muted);font-weight:700}
+.stat.warn b{color:var(--red)}
+.status{font-size:14px;font-weight:700}
+.status.ok{color:var(--green2)}
+.status.wait{color:var(--red)}
+.audit td:nth-child(2){color:var(--muted);text-align:center;width:40px}
+.audit td{font-size:17px}
+.progress{height:10px;background:#ece3cf;border-radius:99px;overflow:hidden;margin-top:12px}
+.progress i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="gift" viewBox="0 0 64 64">
+    <rect x="8" y="26" width="48" height="32" rx="4" fill="#b3322a"/>
+    <rect x="4" y="18" width="56" height="12" rx="3" fill="#cf4a3f"/>
+    <rect x="28" y="18" width="8" height="40" fill="#d6a23e"/>
+    <path d="M32 18c-6-10-18-12-18-4 0 5 9 6 18 4zM32 18c6-10 18-12 18-4 0 5-9 6-18 4z" fill="none" stroke="#d6a23e" stroke-width="4" stroke-linejoin="round"/>
+  </symbol>
+</svg>
+
+<!-- ============ TELA INICIAL ============ -->
+<main id="v-home" class="wrap hidden">
+  <div class="hero">
+  <svg class="gift" style="margin:0 auto 14px"><use href="#gift"/></svg>
+  <div class="ribbon">🎁 Amigo Secreto</div>
+  <h1>Amigo Secreto da Família</h1>
+  <p class="sub">Sem baixar app e sem e-mail para cada pessoa</p>
+  </div>
+  <div class="card">
+    <p>Cada pessoa recebe um <b>link exclusivo pelo WhatsApp</b>, digita o próprio celular e descobre quem tirou. Ótimo para quem tem criança e idoso na família.</p>
+    <a class="btn block" href="#criar" style="margin-top:6px">✨ Criar o amigo secreto da minha família</a>
+  </div>
+  <form id="h-form" class="card" autocomplete="off">
+    <h2>Já criei o meu</h2>
+    <label for="h-code">Código da sua família</label>
+    <input id="h-code" placeholder="ex.: silva-x7k2" autocapitalize="none" spellcheck="false">
+    <div id="h-err" class="err" role="alert"></div>
+    <button class="btn block" type="submit">Entrar no painel do organizador</button>
+  </form>
+  <div class="card"><p class="small muted" style="margin:0">Recebeu um link do WhatsApp? Abra o link exclusivo que chegou para você. Ele leva direto à sua tela.</p></div>
+</main>
+
+<!-- ============ CRIAR FAMÍLIA ============ -->
+<main id="v-criar" class="wrap hidden">
+  <div class="ribbon">✨ Nova família</div>
+  <h1>Criar o amigo secreto</h1>
+  <form id="k-form" class="card" autocomplete="off">
+    <div class="field"><label for="k-convite">Código de convite</label>
+      <input id="k-convite" autocapitalize="none" spellcheck="false">
+      <p class="small muted" style="margin-top:6px">Peça para quem indicou este site.</p></div>
+    <div class="field"><label for="k-nome">Sobrenome da família</label>
+      <input id="k-nome" maxlength="40" placeholder="Silva">
+      <p class="small muted" style="margin-top:6px">Aparece como “Amigo Secreto da Família Silva”.</p></div>
+    <div class="field"><label for="k-sub">Linha extra embaixo do título (opcional)</label>
+      <input id="k-sub" maxlength="80" placeholder="e agregados: Souza e Lima"></div>
+    <div class="field"><label for="k-foto">Foto da família (opcional)</label>
+      <input id="k-foto" type="file" accept="image/*">
+      <img id="k-prev" class="hidden" alt="" style="max-width:160px;border-radius:10px;margin-top:10px;display:block"></div>
+    <div class="field"><label for="k-email">Seu e-mail (de organizador)</label>
+      <input id="k-email" type="email" inputmode="email" autocapitalize="none" placeholder="voce@email.com">
+      <p class="small muted" style="margin-top:6px">Usado para enviar o seu link do painel e, se precisar, um código para trocar a senha.</p></div>
+    <div class="field"><label for="k-pass">Senha do organizador (mínimo 10 caracteres)</label>
+      <input id="k-pass" type="password" autocomplete="new-password"></div>
+    <div class="field"><label for="k-pass2">Repita a senha</label>
+      <input id="k-pass2" type="password" autocomplete="new-password"></div>
+    <div class="tip" style="margin-bottom:14px">O administrador deste site consegue ver o nome da família, o e-mail e os nomes dos participantes, mas <b>não consegue ver quem tirou quem</b> sem a sua senha. Use uma senha longa e só sua.</div>
+    <div id="k-err" class="err" role="alert"></div>
+    <button id="k-btn" class="btn block" type="submit">Criar minha família</button>
+  </form>
+  <section id="k-ok" class="card hidden">
+    <h2>Pronto! Sua família foi criada 🎉</h2>
+    <p>O código da sua família é <b id="k-code"></b>. Guarde o link do painel:</p>
+    <input id="k-link" readonly>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+      <a id="k-go" class="btn" href="#">Abrir o painel</a>
+      <button id="k-copy" class="btn ghost" type="button">Copiar link</button>
+    </div>
+    <p class="small muted" style="margin-top:12px">Também enviamos esse link para o seu e-mail. Se não chegar, olhe o spam.</p>
+  </section>
+  <p class="foot"><a href="#">Voltar</a></p>
+</main>
+
+<!-- ============ CARREGANDO / NÃO ENCONTRADO ============ -->
+<main id="v-load" class="wrap hidden"><div class="hero"><svg class="gift" style="margin:60px auto 14px"><use href="#gift"/></svg><p class="muted">Carregando…</p></div></main>
+<main id="v-nf" class="wrap hidden">
+  <div class="hero"><div class="ribbon">Ops</div><h1>Não achei essa família</h1></div>
+  <div class="card"><p id="nf-msg">Confira o código ou tente de novo em instantes.</p></div>
+  <p class="foot"><a href="#">Voltar ao início</a></p>
+</main>
+
+<!-- ============ TELA DO PARTICIPANTE ============ -->
+<main id="v-guest" class="wrap hidden">
+  <div class="hero">
+  <figure class="polaroid"><img class="cfg-foto" alt="Foto da família"><figcaption class="cfg-leg"></figcaption></figure>
+  <div class="ribbon">🎁 Amigo Secreto</div>
+  <h1 id="g-title" class="cfg-titulo"></h1>
+  <p class="sub cfg-sub"></p>
+  </div>
+
+  <form id="g-form" class="card" autocomplete="off">
+    <label for="g-phone">Digite o número do <u>seu</u> celular</label>
+    <p class="muted small" style="margin-bottom:10px">Com DDD. Exemplo: (48) 99123-4567</p>
+    <input id="g-phone" class="phone" type="tel" inputmode="numeric" placeholder="(00) 00000-0000" maxlength="20">
+    <div id="g-err" class="err" role="alert"></div>
+    <button id="g-btn" class="btn block" type="submit">Ver meu amigo secreto</button>
+  </form>
+
+  <section id="g-hello" class="card hidden" style="text-align:center">
+    <h2 id="g-hi"></h2>
+    <p>Confira se não tem ninguém espiando 👀</p>
+    <button id="g-show" class="btn block red" type="button">🎁 Revelar quem eu tirei</button>
+    <div id="w-box" class="hidden" style="text-align:left;margin-top:26px;padding-top:20px;border-top:2px dashed var(--line)">
+      <h2 style="font-size:20px">🎀 Minha lista de desejos</h2>
+      <p class="small muted">Escreva o que você gostaria de ganhar (tamanhos, cores, gostos). Quem tirou você vai ver.</p>
+      <textarea id="w-text" maxlength="500" style="min-height:110px" placeholder="Ex.: camisa tamanho M, livro de receitas, chocolate, meias…"></textarea>
+      <button id="w-save" class="btn sm" type="button" style="margin-top:10px">Salvar minha lista</button>
+      <span id="w-msg" class="small" style="margin-left:8px"></span>
+    </div>
+  </section>
+
+  <section id="g-reveal" class="card reveal hidden" aria-live="polite">
+    <h2>Você tirou</h2>
+    <div id="g-name" class="name"></div>
+    <div id="g-meta" class="meta"></div>
+    <div id="g-wish" class="hidden" style="margin-top:18px;background:rgba(255,255,255,.1);border-radius:14px;padding:14px 16px;text-align:left;position:relative;z-index:2">
+      <div style="font-weight:800;color:#f5e6c4;margin-bottom:4px">🎀 Lista de desejos</div>
+      <div id="g-wishtxt" style="white-space:pre-wrap;word-break:break-word"></div>
+    </div>
+    <p style="margin-top:20px;font-weight:700;color:#f5e6c4">🤫 Não conte para ninguém!</p>
+    <div style="display:flex;flex-direction:column;gap:10px;align-items:center;margin-top:8px;position:relative;z-index:2">
+      <button id="g-save" class="btn" type="button" style="background:#d6a23e;color:#1d2a24;min-width:240px">📸 Salvar no celular</button>
+      <div id="g-savemsg" class="small" style="color:#d8e6dc;min-height:1.4em"></div>
+      <button id="g-hide" class="btn ghost" type="button" style="color:#fff;border-color:rgba(255,255,255,.35)">Esconder</button>
+    </div>
+  </section>
+</main>
+
+<!-- ============ ESQUECI A SENHA ============ -->
+<main id="v-reset" class="wrap hidden">
+  <div class="hero"><div class="ribbon">🔑 Trocar a senha</div><h1 class="cfg-titulo"></h1></div>
+  <section id="r-s1" class="card">
+    <p>Vamos enviar um código de 6 números para o e-mail cadastrado na criação desta família.</p>
+    <div id="r-err1" class="err" role="alert"></div>
+    <button id="r-send" class="btn block" type="button">Enviar código por e-mail</button>
+  </section>
+  <form id="r-s2" class="card hidden" autocomplete="off">
+    <p id="r-sent" class="small muted"></p>
+    <div class="field"><label for="r-code">Código recebido</label><input id="r-code" inputmode="numeric" maxlength="6" class="phone"></div>
+    <div class="field"><label for="r-pass">Nova senha (mínimo 10 caracteres)</label><input id="r-pass" type="password" autocomplete="new-password"></div>
+    <div class="field"><label for="r-pass2">Repita a nova senha</label><input id="r-pass2" type="password" autocomplete="new-password"></div>
+    <div class="tip" style="margin-bottom:12px">Atenção: ao trocar a senha, o registro de um sorteio <b>já feito</b> deixa de abrir pela planilha, porque ele é trancado com a senha antiga. Os links da família continuam funcionando.</div>
+    <div id="r-err2" class="err" role="alert"></div>
+    <button class="btn block" type="submit">Trocar a senha</button>
+  </form>
+  <p class="foot"><a id="r-back" href="#">Voltar</a></p>
+</main>
+
+<!-- ============ SENHA DO ORGANIZADOR ============ -->
+<main id="v-lock" class="wrap hidden">
+  <div class="hero">
+  <svg class="gift" style="margin:0 auto 14px"><use href="#gift"/></svg>
+  <div class="ribbon">🔒 Área do organizador</div>
+  <h1 class="cfg-titulo"></h1>
+  </div>
+  <form id="l-form" class="card" autocomplete="off">
+    <label for="l-pass">Senha</label>
+    <input id="l-pass" type="password" autocomplete="current-password">
+    <div id="l-err" class="err" role="alert"></div>
+    <button class="btn block" type="submit">Entrar</button>
+  </form>
+  <p class="foot"><a id="l-forgot" href="#">Esqueci a senha</a> · <a href="#">Início</a></p>
+</main>
+
+<!-- ============ TELA DO ORGANIZADOR ============ -->
+<main id="v-admin" class="wrap wide hidden">
+  <div class="adminhead">
+  <figure class="polaroid mini"><img class="cfg-foto" alt="Foto da família"></figure>
+  <div>
+  <div class="ribbon">Área do organizador</div>
+  <h1 class="cfg-titulo"></h1>
+  <p class="sub cfg-sub"></p>
+  </div>
+  </div>
+  <p class="muted" style="margin-top:14px">O sorteio acontece aqui no seu aparelho e cada resultado fica trancado com o celular da pessoa. O resultado completo só aparece na aba Auditoria, com a senha.</p>
+
+  <p id="a-sync" class="small muted" style="margin:0 0 -6px"></p>
+  <nav class="tabs" role="tablist">
+    <button class="tab on" type="button" data-tab="t-sorteio">🎲 Sorteio</button>
+    <button class="tab" type="button" data-tab="t-acomp">👀 Acompanhamento</button>
+    <button class="tab" type="button" data-tab="t-audit">🔐 Auditoria</button>
+  </nav>
+
+  <div id="t-sorteio">
+  <section class="card">
+    <h2>1. O evento</h2>
+    <div class="row">
+      <div class="field"><label for="a-ev">Nome</label><input id="a-ev" placeholder="Deixe vazio para usar o nome padrão"></div>
+      <div class="field"><label for="a-dt">Data da troca</label><input id="a-dt" placeholder="24/12 às 20h"></div>
+      <div class="field"><label for="a-vl">Valor sugerido</label><input id="a-vl" placeholder="R$ 100"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2. Participantes</h2>
+    <p class="small muted">Um por linha: <b>Nome; celular; grupo</b>. O grupo é opcional: pessoas do mesmo grupo (um casal, por exemplo) não se tiram. Pode colar de uma planilha.</p>
+    <textarea id="a-list" spellcheck="false" placeholder="Vó Maria; (48) 99111-2222
+Vô José; 48 99111-3333
+Ana; 48991114444; casal1
+Pedro; 48991115555; casal1
+Lucas (neto); 48991114444"></textarea>
+    <p class="small muted" style="margin-top:8px">Criança sem celular? Use o número do pai ou da mãe. Cada link é individual, então não tem problema repetir o número.</p>
+    <div id="a-check" style="margin-top:14px"></div>
+  </section>
+
+  <section class="card">
+    <h2>3. Sortear</h2>
+    <p class="small muted">Gera um link exclusivo para cada pessoa. Ninguém tira a si mesmo nem alguém do mesmo grupo.</p>
+    <div class="field" style="margin-top:14px">
+      <label for="a-fixed">Pares combinados (opcional)</label>
+      <textarea id="a-fixed" spellcheck="false" style="min-height:70px" placeholder="Um por linha: Nome → Nome&#10;Ex.: Bruno → Fulana"></textarea>
+      <p class="small muted" style="margin-top:6px">Quem tira quem já fica definido. O restante é sorteado normalmente. Use os nomes exatamente como na lista. O registro da Auditoria marca esses pares como combinados.</p>
+      <div id="a-ferr" class="err"></div>
+    </div>
+    <button id="a-draw" class="btn block" type="button" disabled>🎲 Sortear e gerar os links</button>
+    <div id="a-prog" class="progress hidden"><i></i></div>
+    <div id="a-derr" class="err"></div>
+  </section>
+
+  <section id="a-send" class="card hidden">
+    <h2>4. Enviar pelo WhatsApp</h2>
+    <p id="a-drawn" class="small muted"></p>
+    <div class="field">
+      <label for="a-base">Endereço desta página</label>
+      <input id="a-base" spellcheck="false">
+      <p class="small muted" style="margin-top:6px">É o endereço do site onde a página está hospedada. Os links enviados usam esse endereço.</p>
+    </div>
+    <div class="tip" style="margin-bottom:14px">Antes de mandar para todos, envie o seu próprio link para você e teste.</div>
+    <div id="a-items" class="list"></div>
+    <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
+      <button id="a-reset" class="btn ghost sm" type="button">Apagar sorteio e começar de novo</button>
+    </div>
+    <p class="small muted" style="margin-top:12px">Atenção: se você sortear de novo, os links antigos continuam abrindo o sorteio antigo. Nesse caso, avise todo mundo para usar só o link novo.</p>
+  </section>
+
+  </div>
+
+  <!-- acompanhamento -->
+  <div id="t-acomp" class="hidden">
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <h2 style="margin:0">Quem já viu o amigo secreto</h2>
+        <button id="m-refresh" class="btn ghost sm" type="button">↻ Atualizar</button>
+      </div>
+      <p class="small muted" style="margin:6px 0 14px">Mostra quem já abriu o link e revelou. O nome que a pessoa tirou não aparece aqui.</p>
+      <div id="m-summary"></div>
+      <div id="m-list" class="list" style="margin-top:16px"></div>
+    </section>
+  </div>
+
+  <!-- auditoria -->
+  <div id="t-audit" class="hidden">
+    <section class="card">
+      <h2>Quem tirou quem</h2>
+      <p class="small muted">Use só em caso de necessidade, como alguém que perdeu o resultado ou uma dúvida sobre o sorteio. Ao abrir, o resultado completo aparece na tela.</p>
+      <form id="u-form" autocomplete="off" style="margin-top:12px">
+        <label for="u-pass">Confirme a senha do organizador</label>
+        <input id="u-pass" type="password">
+        <div id="u-err" class="err" role="alert"></div>
+        <button class="btn red" type="submit">🔓 Mostrar resultado completo</button>
+      </form>
+      <div id="u-out" class="hidden" style="margin-top:6px">
+        <p id="u-info" class="small muted"></p>
+        <table class="audit"><thead><tr><th>Participante</th><th></th><th>Tirou</th></tr></thead><tbody id="u-body"></tbody></table>
+        <p id="u-check" class="small" style="margin-top:12px"></p>
+        <button id="u-hide" class="btn ghost sm" type="button" style="margin-top:6px">Esconder</button>
+      </div>
+    </section>
+  </div>
+
+  <p class="foot"><a href="#" id="a-logout">Sair</a></p>
+</main>
+
+<script>
+(function(){
+"use strict";
+var BASE_URL = (function(){
+  try{ if(/^https?:$/.test(location.protocol) && !/claude/i.test(location.hostname)) return location.href.split("#")[0]; }catch(e){}
+  return "";
+})();
+var BACKEND = "https://script.google.com/macros/s/AKfycbyuYuQczzBDK1ICJx55kNFO2kgUaH5T-sT0gGwugCyJFq6nm0ZUZtcdNA2zEQVC0iKVcg/exec";
+var TITULO = "Amigo Secreto";
+var SK = "as2.", STORE = "as2.v1", famId = "", adminH = "";
+var ITER = 120000;
+var te = new TextEncoder(), td = new TextDecoder();
+function $(s){ return document.querySelector(s); }
+
+/* ---------- utilidades ---------- */
+var B32 = "abcdefghijklmnopqrstuvwxyz234567";
+function b32enc(bytes){
+  var bits=0,val=0,out="";
+  for (var k=0;k<bytes.length;k++){
+    val=(val<<8)|bytes[k]; bits+=8;
+    while(bits>=5){ out+=B32[(val>>>(bits-5))&31]; bits-=5; }
+    val&=(1<<bits)-1;
+  }
+  if(bits>0) out+=B32[(val<<(5-bits))&31];
+  return out;
+}
+function b32dec(s){
+  var bits=0,val=0,out=[];
+  for (var k=0;k<s.length;k++){
+    var i=B32.indexOf(s[k]); if(i<0) throw new Error("bad");
+    val=(val<<5)|i; bits+=5;
+    if(bits>=8){ out.push((val>>>(bits-8))&255); bits-=8; }
+    val&=(1<<bits)-1;
+  }
+  return new Uint8Array(out);
+}
+function digits(s){ return String(s||"").replace(/\D/g,""); }
+function key8(phone){ return digits(phone).slice(-8); }
+function waNumber(phone){
+  var d=digits(phone).replace(/^0+/,"");
+  if(d.length===10||d.length===11) d="55"+d;
+  return d;
+}
+function fmtPhone(phone){
+  var d=digits(phone);
+  if(d.length===13&&d.indexOf("55")===0) d=d.slice(2);
+  if(d.length===11) return "("+d.slice(0,2)+") "+d.slice(2,7)+"-"+d.slice(7);
+  if(d.length===10) return "("+d.slice(0,2)+") "+d.slice(2,6)+"-"+d.slice(6);
+  return phone;
+}
+function rand(n){ var a=new Uint32Array(1); crypto.getRandomValues(a); return a[0]%n; }
+function randBytes(n){ var a=new Uint8Array(n); crypto.getRandomValues(a); return a; }
+function load(){ try{ return JSON.parse(localStorage.getItem(STORE)||"{}")||{}; }catch(e){ return {}; } }
+function save(st){ try{ localStorage.setItem(STORE, JSON.stringify(st)); }catch(e){} }
+
+/* ---------- criptografia ---------- */
+async function deriveKey(phone, salt){ return deriveRaw("amigo-secreto:"+key8(phone), salt); }
+async function deriveRaw(secret, salt){
+  var base = await crypto.subtle.importKey("raw", te.encode(secret), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2", salt:salt, iterations:ITER, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]);
+}
+async function lock(obj, phone){
+  var salt=randBytes(8), iv=randBytes(12);
+  var key=await deriveKey(phone, salt);
+  var ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM", iv:iv}, key, te.encode(JSON.stringify(obj))));
+  var all=new Uint8Array(20+ct.length); all.set(salt,0); all.set(iv,8); all.set(ct,20);
+  return "as"+b32enc(all);
+}
+async function unlock(code, phone){
+  var all=b32dec(code.slice(2));
+  var key=await deriveKey(phone, all.slice(0,8));
+  var pt=await crypto.subtle.decrypt({name:"AES-GCM", iv:all.slice(8,20)}, key, all.slice(20));
+  return JSON.parse(td.decode(pt));
+}
+
+async function lockPw(obj, pw){
+  var salt=randBytes(8), iv=randBytes(12);
+  var key=await deriveRaw("amigo-secreto-auditoria:"+pw, salt);
+  var ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM", iv:iv}, key, te.encode(JSON.stringify(obj))));
+  var all=new Uint8Array(20+ct.length); all.set(salt,0); all.set(iv,8); all.set(ct,20);
+  return "au"+b32enc(all);
+}
+async function unlockPw(code, pw){
+  var all=b32dec(code.slice(2));
+  var key=await deriveRaw("amigo-secreto-auditoria:"+pw, all.slice(0,8));
+  var pt=await crypto.subtle.decrypt({name:"AES-GCM", iv:all.slice(8,20)}, key, all.slice(20));
+  return JSON.parse(td.decode(pt));
+}
+
+/* ---------- planilha de controle ---------- */
+function hasBackend(){ return /^https:\/\//.test(BACKEND) || /^http:\/\/localhost/.test(BACKEND); }
+async function api(params){
+  var ctl=new AbortController(), t=setTimeout(function(){ ctl.abort(); }, 15000);
+  try{
+    var q=Object.keys(params).map(function(k){ return k+"="+encodeURIComponent(params[k]); }).join("&");
+    var res=await fetch(BACKEND+"?"+q+"&t="+Date.now(), {signal:ctl.signal});
+    return await res.json();
+  } finally { clearTimeout(t); }
+}
+async function getWish(id, nome){
+  try{ var j=await api({acao:"para", sorteio:id, para:nome}); return String(j.desejo||""); } catch(e){ return null; }
+}
+function post(obj, keep){
+  if(!hasBackend()) return Promise.resolve(false);
+  return fetch(BACKEND, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(obj), keepalive:keep!==false})
+    .then(function(){ return true; }).catch(function(){ return false; });
+}
+async function getData(drawId){
+  return api({acao:"dados", sorteio:drawId||"", familia:famId, h:adminH});
+}
+function sleep(ms){ return new Promise(function(ok){ setTimeout(ok, ms); }); }
+async function hashPw(pw){ return sha("amigo-secreto-admin:"+famId+":"+pw); }
+
+/* ---------- família (nome, foto) ---------- */
+var FAM=null;
+function applyFam(){
+  TITULO = FAM ? "Amigo Secreto da Família "+FAM.nome : "Amigo Secreto";
+  document.title = TITULO;
+  document.querySelectorAll(".cfg-titulo").forEach(function(e){ e.textContent=TITULO; });
+  document.querySelectorAll(".cfg-leg").forEach(function(e){ e.textContent=FAM ? "Família "+FAM.nome+" 💛" : ""; });
+  document.querySelectorAll(".cfg-foto").forEach(function(e){
+    var f=e.closest("figure"), ok=FAM && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(FAM.foto||"");
+    if(ok){ e.src=FAM.foto; if(f) f.style.display=""; } else if(f) f.style.display="none";
+  });
+  document.querySelectorAll(".cfg-sub").forEach(function(e){
+    e.textContent=(FAM&&FAM.subtitulo)||""; e.style.display=(FAM&&FAM.subtitulo)?"":"none";
+  });
+}
+async function loadFamily(id){
+  var j=await api({acao:"familia", id:id});
+  if(!j.ok) return null;
+  return {id:id, nome:String(j.nome||""), subtitulo:String(j.subtitulo||""), foto:String(j.foto||"")};
+}
+
+/* ---------- roteamento ---------- */
+var VIEWS=["#v-home","#v-criar","#v-load","#v-nf","#v-guest","#v-admin","#v-lock","#v-reset"];
+function show(id){ VIEWS.forEach(function(v){ $(v).classList.add("hidden"); }); $(id).classList.remove("hidden"); window.scrollTo(0,0); }
+var routeSeq=0, authed=false, adminPw="";
+function setFamId(id){
+  famId=id; SK="as2."+id+"."; STORE=SK+"v1"; authed=false; adminPw=""; adminH="";
+  try{ adminPw=sessionStorage.getItem(SK+"pw")||""; adminH=sessionStorage.getItem(SK+"h")||""; }catch(e){}
+  authed=!!(adminPw&&adminH);
+}
+async function route(){
+  var my=++routeSeq, h=(location.hash||"").slice(1), m;
+  if(h==="criar"){ FAM=null; applyFam(); show("#v-criar"); initCriar(); return; }
+  var kind=null, id=null, code=null;
+  if((m=/^org\.([a-z0-9-]+)$/.exec(h))){ kind="org"; id=m[1]; }
+  else if((m=/^esqueci\.([a-z0-9-]+)$/.exec(h))){ kind="reset"; id=m[1]; }
+  else if((m=/^([a-z0-9-]+)\.(as[a-z2-7]{40,})$/.exec(h))){ kind="guest"; id=m[1]; code=m[2]; }
+  if(!kind){ FAM=null; applyFam(); show("#v-home"); return; }
+  show("#v-load");
+  var fam=null, falhou=false;
+  try{ fam=await loadFamily(id); }catch(e){ falhou=true; }
+  if(my!==routeSeq) return;
+  if(kind==="guest"){
+    FAM=fam; setFamId(id); applyFam(); show("#v-guest"); initGuest(code); return;
+  }
+  if(!fam){
+    $("#nf-msg").textContent = falhou ? "Não consegui falar com o servidor agora. Tente de novo em instantes." : "Confira se o código “"+id+"” está certo.";
+    show("#v-nf"); return;
+  }
+  FAM=fam; setFamId(id); applyFam();
+  if(kind==="reset"){ show("#v-reset"); initReset(); return; }
+  if(authed){ show("#v-admin"); initAdmin(); }
+  else { show("#v-lock"); $("#l-pass").value=""; $("#l-err").textContent=""; $("#l-forgot").setAttribute("href","#esqueci."+famId); setTimeout(function(){ $("#l-pass").focus(); },50); }
+}
+window.addEventListener("hashchange", route);
+
+/* ---------- senha ---------- */
+async function sha(txt){
+  var b=new Uint8Array(await crypto.subtle.digest("SHA-256", te.encode(txt)));
+  return Array.prototype.map.call(b,function(x){ return ("0"+x.toString(16)).slice(-2); }).join("");
+}
+$("#l-form").addEventListener("submit", async function(e){
+  e.preventDefault();
+  var pw=$("#l-pass").value.trim(), err=$("#l-err");
+  if(!pw) return;
+  err.textContent="Conferindo…";
+  try{
+    var h=await hashPw(pw);
+    var j=await api({acao:"login", id:famId, h:h});
+    if(j.ok){
+      authed=true; adminPw=pw; adminH=h;
+      try{ sessionStorage.setItem(SK+"h", h); sessionStorage.setItem(SK+"pw", pw); }catch(x){}
+      route();
+    } else err.textContent="Senha incorreta.";
+  }catch(x){ err.textContent="Não consegui falar com o servidor. Tente de novo."; }
+});
+$("#a-logout").addEventListener("click", function(ev){
+  ev.preventDefault(); authed=false; adminPw=""; adminH="";
+  try{ sessionStorage.removeItem(SK+"h"); sessionStorage.removeItem(SK+"pw"); }catch(e){}
+  location.hash="org."+famId; route();
+});
+
+/* ---------- início: entrar com o código ---------- */
+$("#h-form").addEventListener("submit", function(e){
+  e.preventDefault();
+  var v=$("#h-code").value.trim().toLowerCase(), m=/org\.([a-z0-9-]+)/.exec(v);
+  if(m) v=m[1];
+  if(!/^[a-z0-9][a-z0-9-]{2,39}$/.test(v)){ $("#h-err").textContent="Esse código não parece certo. Ele tem letras minúsculas, números e hífen."; return; }
+  $("#h-err").textContent=""; location.hash="org."+v;
+});
+
+/* ---------- criar família ---------- */
+function slug(t){ return String(t||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,24)||"familia"; }
+function resizePhoto(file){
+  return new Promise(function(ok,fail){
+    var url=URL.createObjectURL(file), im=new Image();
+    im.onload=function(){
+      var dims=[520,440,380,320,260,200], qs=[.8,.68,.56,.45];
+      for(var i=0;i<dims.length;i++) for(var j=0;j<qs.length;j++){
+        var sc=Math.min(1, dims[i]/Math.max(im.width,im.height)), c=document.createElement("canvas");
+        c.width=Math.max(1,Math.round(im.width*sc)); c.height=Math.max(1,Math.round(im.height*sc));
+        var x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); x.drawImage(im,0,0,c.width,c.height);
+        var d=c.toDataURL("image/jpeg",qs[j]);
+        if(d.length<=42000){ URL.revokeObjectURL(url); return ok(d); }
+      }
+      fail();
+    };
+    im.onerror=fail; im.src=url;
+  });
+}
+var kFoto="";
+function initCriar(){
+  $("#k-form").classList.remove("hidden"); $("#k-ok").classList.add("hidden"); $("#k-err").textContent="";
+  $("#k-btn").disabled=false; $("#k-btn").textContent="Criar minha família";
+  if(!hasBackend()) $("#k-err").textContent="Este site ainda não está conectado à planilha de controle.";
+}
+$("#k-foto").addEventListener("change", async function(){
+  var f=this.files&&this.files[0]; kFoto=""; $("#k-prev").classList.add("hidden");
+  if(!f) return;
+  try{ kFoto=await resizePhoto(f); $("#k-prev").src=kFoto; $("#k-prev").classList.remove("hidden"); $("#k-err").textContent=""; }
+  catch(e){ $("#k-err").textContent="Não consegui usar essa foto. Tente outra."; }
+});
+$("#k-form").addEventListener("submit", async function(e){
+  e.preventDefault();
+  var err=$("#k-err"), btn=$("#k-btn"); err.textContent="";
+  var convite=$("#k-convite").value.trim(), nome=$("#k-nome").value.trim(), sub=$("#k-sub").value.trim(),
+      email=$("#k-email").value.trim(), p1=$("#k-pass").value.trim(), p2=$("#k-pass2").value.trim();
+  if(!convite){ err.textContent="Digite o código de convite."; return; }
+  if(nome.length<2){ err.textContent="Digite o sobrenome da família."; return; }
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ err.textContent="Digite um e-mail válido."; return; }
+  if(p1.length<10){ err.textContent="A senha precisa ter pelo menos 10 caracteres. Uma frase fácil de lembrar funciona bem."; return; }
+  if(p1!==p2){ err.textContent="As duas senhas não são iguais."; return; }
+  if(!hasBackend()){ err.textContent="Este site ainda não está conectado à planilha de controle."; return; }
+  btn.disabled=true; btn.textContent="Criando…";
+  var id=slug(nome)+"-"+b32enc(randBytes(3)).slice(0,4);
+  famId=id; var h=await hashPw(p1);
+  await post({tipo:"criar", convite:convite, id:id, nome:nome, subtitulo:sub, foto:kFoto, email:email, h:h}, false);
+  var ok=false;
+  for(var i=0;i<10 && !ok;i++){
+    await sleep(i?2000:1500);
+    try{ var j=await api({acao:"familia", id:id}); ok=!!j.ok; }catch(x){}
+  }
+  if(!ok){ err.textContent="Não consegui criar. Confira o código de convite e tente de novo."; btn.disabled=false; btn.textContent="Criar minha família"; return; }
+  var link=location.href.split("#")[0]+"#org."+id;
+  $("#k-code").textContent=id; $("#k-link").value=link; $("#k-go").setAttribute("href","#org."+id);
+  $("#k-form").classList.add("hidden"); $("#k-ok").classList.remove("hidden"); window.scrollTo(0,0);
+});
+$("#k-copy").addEventListener("click", function(){
+  var b=this, el=$("#k-link"); el.select();
+  try{ navigator.clipboard.writeText(el.value).then(function(){ b.textContent="Copiado ✓"; }).catch(function(){ b.textContent="Selecione e copie"; }); }catch(x){ b.textContent="Selecione e copie"; }
+});
+
+/* ---------- esqueci a senha ---------- */
+function initReset(){
+  $("#r-s1").classList.remove("hidden"); $("#r-s2").classList.add("hidden");
+  $("#r-err1").textContent=""; $("#r-err2").textContent=""; $("#r-send").disabled=false;
+  $("#r-back").setAttribute("href","#org."+famId);
+}
+$("#r-send").addEventListener("click", async function(){
+  var b=this, err=$("#r-err1"); err.textContent=""; b.disabled=true;
+  try{
+    var j=await api({acao:"esqueci", id:famId});
+    if(j.ok){ $("#r-sent").textContent="Enviamos o código para "+(j.email||"o e-mail cadastrado")+". Ele vale por 15 minutos."; $("#r-s1").classList.add("hidden"); $("#r-s2").classList.remove("hidden"); }
+    else { err.textContent = j.erro==="limite" ? "Muitos pedidos em pouco tempo. Tente de novo mais tarde." : "Não consegui enviar o código."; b.disabled=false; }
+  }catch(x){ err.textContent="Não consegui falar com o servidor. Tente de novo."; b.disabled=false; }
+});
+$("#r-s2").addEventListener("submit", async function(e){
+  e.preventDefault();
+  var err=$("#r-err2"); err.textContent="";
+  var code=$("#r-code").value.trim(), p1=$("#r-pass").value.trim(), p2=$("#r-pass2").value.trim();
+  if(!/^\d{6}$/.test(code)){ err.textContent="Digite o código de 6 números."; return; }
+  if(p1.length<10){ err.textContent="A senha precisa ter pelo menos 10 caracteres."; return; }
+  if(p1!==p2){ err.textContent="As duas senhas não são iguais."; return; }
+  err.textContent="Trocando…";
+  var h=await hashPw(p1);
+  await post({tipo:"redefinir", id:famId, codigo:code, h:h}, false);
+  var ok=false;
+  for(var i=0;i<5 && !ok;i++){
+    await sleep(i?1500:1200);
+    try{ var j=await api({acao:"login", id:famId, h:h}); ok=!!j.ok; }catch(x){}
+  }
+  if(!ok){ err.textContent="Código incorreto ou vencido. Peça um novo código."; return; }
+  authed=true; adminPw=p1; adminH=h;
+  try{ sessionStorage.setItem(SK+"h", h); sessionStorage.setItem(SK+"pw", p1); }catch(x){}
+  location.hash="org."+famId;
+});
+
+/* ---------- participante ---------- */
+var guestCode=null, guestData=null;
+function initGuest(code){
+  guestCode=code; guestData=null;
+  $("#g-form").classList.remove("hidden");
+  $("#g-hello").classList.add("hidden");
+  $("#g-reveal").classList.add("hidden");
+  $("#g-err").textContent="";
+  $("#g-phone").value="";
+    if(!window.crypto||!crypto.subtle){
+    $("#g-err").textContent="Este navegador é antigo demais. Tente abrir o link no Chrome ou no Safari.";
+    $("#g-btn").disabled=true;
+  }
+}
+$("#g-phone").addEventListener("input", function(e){
+  var d=digits(e.target.value);
+  if(d.length<=11){
+    var f=d;
+    if(d.length>2) f="("+d.slice(0,2)+") "+d.slice(2);
+    if(d.length>7) f="("+d.slice(0,2)+") "+d.slice(2,7)+"-"+d.slice(7);
+    else if(d.length>6 && d.length===10) f="("+d.slice(0,2)+") "+d.slice(2,6)+"-"+d.slice(6);
+    e.target.value=f;
+  }
+  $("#g-err").textContent="";
+});
+$("#g-form").addEventListener("submit", async function(e){
+  e.preventDefault();
+  var ph=$("#g-phone").value;
+  if(digits(ph).length<8){ $("#g-err").textContent="Digite o número completo, com DDD."; return; }
+  var btn=$("#g-btn"); btn.disabled=true; btn.textContent="Conferindo…";
+  try{
+    guestData=await unlock(guestCode, ph);
+    if(guestData.i) post({tipo:"revelou", sorteio:guestData.i, nome:guestData.d, acao:"revelou"});
+    if(guestData.i && hasBackend()){
+      $("#w-box").classList.remove("hidden"); $("#w-text").value=""; $("#w-msg").textContent="";
+      getWish(guestData.i, guestData.d).then(function(t){ if(t && !$("#w-text").value) $("#w-text").value=t; });
+    }
+    $("#g-form").classList.add("hidden");
+    $("#g-hi").textContent="Olá, "+guestData.d+"! 👋";
+    $("#g-hello").classList.remove("hidden");
+  }catch(err){
+    $("#g-err").textContent="Esse número não confere com este link. Confira se é o número do SEU celular, com DDD.";
+  }
+  btn.disabled=false; btn.textContent="Ver meu amigo secreto";
+});
+$("#g-show").addEventListener("click", function(){
+  if(!guestData) return;
+  $("#g-hello").classList.add("hidden");
+  var box=$("#g-reveal");
+  $("#g-name").textContent=guestData.r;
+  var meta=[];
+  if(guestData.t) meta.push("📅 "+guestData.t);
+  if(guestData.v) meta.push("💰 Valor sugerido: "+guestData.v);
+  $("#g-meta").textContent=meta.join("   ·   ");
+  var wb=$("#g-wish"); wb.classList.add("hidden");
+  if(guestData.i && hasBackend()){
+    getWish(guestData.i, guestData.r).then(function(t){
+      if(t===null) return;
+      $("#g-wishtxt").textContent = t || guestData.r+" ainda não escreveu a lista de desejos. Volte mais tarde para conferir.";
+      $("#g-wishtxt").style.opacity = t ? "1" : ".8";
+      wb.classList.remove("hidden");
+    });
+  }
+  box.querySelectorAll(".conf").forEach(function(c){ c.remove(); });
+  var colors=["#d6a23e","#e8604f","#f5e6c4","#7fc79a","#ffffff"];
+  for(var i=0;i<36;i++){
+    var c=document.createElement("i"); c.className="conf";
+    c.style.left=(Math.random()*100)+"%";
+    c.style.background=colors[i%colors.length];
+    c.style.animationDelay=(Math.random()*0.8)+"s";
+    c.style.animationDuration=(2.2+Math.random()*1.6)+"s";
+    box.appendChild(c);
+  }
+  box.classList.remove("hidden");
+  $("#g-name").style.animation="none"; void $("#g-name").offsetWidth; $("#g-name").style.animation="";
+});
+/* ---------- salvar imagem ---------- */
+function loadImg(src){ return new Promise(function(ok){ var i=new Image(); i.onload=function(){ ok(i); }; i.onerror=function(){ ok(null); }; i.src=src; }); }
+function fitFont(ctx, txt, weight, family, maxSize, maxW){
+  var size=maxSize;
+  do { ctx.font=weight+" "+size+"px "+family; size-=4; } while(ctx.measureText(txt).width>maxW && size>28);
+  return size+4;
+}
+function wrap(ctx, txt, maxW){
+  var words=txt.split(" "), lines=[], cur="";
+  words.forEach(function(w){ var t=cur?cur+" "+w:w; if(ctx.measureText(t).width>maxW && cur){ lines.push(cur); cur=w; } else cur=t; });
+  if(cur) lines.push(cur); return lines;
+}
+async function makeImage(){
+  try{ await document.fonts.ready; }catch(e){}
+  var W=1080, H=1400, c=document.createElement("canvas"); c.width=W; c.height=H;
+  var x=c.getContext("2d");
+  var g=x.createLinearGradient(0,0,W,H); g.addColorStop(0,"#1f4d3a"); g.addColorStop(1,"#143426");
+  x.fillStyle=g; x.fillRect(0,0,W,H);
+  // confetes
+  var cols=["#d6a23e","#e8604f","#f5e6c4","#7fc79a"];
+  for(var i=0;i<70;i++){ var cx=Math.random()<.5 ? Math.random()*80+10 : W-10-Math.random()*80; x.save(); x.translate(cx, Math.random()*H); x.rotate(Math.random()*6.28);
+    x.globalAlpha=.35+Math.random()*.4; x.fillStyle=cols[i%4]; x.fillRect(-6,-10,12,20); x.restore(); }
+  x.globalAlpha=1;
+  // foto polaroid
+  var img=(FAM&&FAM.foto)?await loadImg(FAM.foto):null;
+  if(img){
+    x.save(); x.translate(W/2,250); x.rotate(-0.04);
+    x.shadowColor="rgba(0,0,0,.35)"; x.shadowBlur=30; x.shadowOffsetY=10;
+    x.fillStyle="#fff"; x.fillRect(-180,-190,360,400);
+    x.shadowColor="transparent"; var sc=Math.min(324/img.width,324/img.height), dw=img.width*sc, dh=img.height*sc; x.fillStyle="#faf6ec"; x.fillRect(-162,-172,324,324); x.drawImage(img,-dw/2,-172+(324-dh)/2,dw,dh);
+    x.fillStyle="#1f4d3a"; x.font="600 26px Fraunces, Georgia, serif"; x.textAlign="center";
+    x.fillText("Família "+(FAM?FAM.nome:""), 0, 190);
+    x.fillStyle="rgba(214,162,62,.75)"; x.fillRect(-55,-205,110,32);
+    x.restore();
+  }
+  x.textAlign="center"; x.textBaseline="alphabetic";
+  var y=520;
+  x.fillStyle="#f5e6c4"; x.font="800 30px Nunito, sans-serif";
+  x.fillText("🎁  AMIGO SECRETO", W/2, y); y+=60;
+  x.fillStyle="#ffffff"; x.font="800 46px Fraunces, Georgia, serif";
+  wrap(x, guestData.e || TITULO, W-200).forEach(function(l){ x.fillText(l, W/2, y); y+=56; });
+  if(!guestData.e && FAM && FAM.subtitulo){ x.fillStyle="#d8e6dc"; x.font="italic 600 30px Fraunces, Georgia, serif"; x.fillText(FAM.subtitulo, W/2, y); y+=40; }
+  y+=50;
+  x.fillStyle="#d8e6dc"; x.font="700 40px Nunito, sans-serif";
+  x.fillText("Olá, "+guestData.d+"! Você tirou:", W/2, y); y+=40;
+  // cartão do nome
+  x.fillStyle="rgba(255,255,255,.08)"; x.strokeStyle="rgba(214,162,62,.8)"; x.lineWidth=4;
+  if(x.roundRect){ x.beginPath(); x.roundRect(90,y,W-180,230,28); x.fill(); x.stroke(); } else { x.fillRect(90,y,W-180,230); x.strokeRect(90,y,W-180,230); }
+  var fs=fitFont(x, guestData.r, "800", "Fraunces, Georgia, serif", 130, W-260);
+  x.fillStyle="#ffffff"; x.font="800 "+fs+"px Fraunces, Georgia, serif";
+  x.fillText(guestData.r, W/2, y+115+fs*0.35); y+=310;
+  x.fillStyle="#f5e6c4"; x.font="700 38px Nunito, sans-serif";
+  if(guestData.t){ x.fillText("📅  "+guestData.t, W/2, y); y+=60; }
+  if(guestData.v){ x.fillText("💰  Valor sugerido: "+guestData.v, W/2, y); y+=60; }
+  x.fillStyle="#d6a23e"; x.font="800 40px Nunito, sans-serif";
+  x.fillText("🤫  Não conte para ninguém!", W/2, H-90);
+  return new Promise(function(ok){ c.toBlob(ok, "image/png"); });
+}
+$("#g-save").addEventListener("click", async function(){
+  if(!guestData) return;
+  var btn=this, msg=$("#g-savemsg");
+  btn.disabled=true; btn.textContent="Gerando imagem…"; msg.textContent="";
+  try{
+    var blob=await makeImage();
+    var name="amigo-secreto-"+String(guestData.d).toLowerCase().replace(/[^a-z0-9]+/gi,"-")+".png";
+    var file=null; try{ file=new File([blob], name, {type:"image/png"}); }catch(e){}
+    if(file && navigator.canShare && navigator.canShare({files:[file]})){
+      try{
+        await navigator.share({files:[file], title:"Meu Amigo Secreto"});
+        msg.textContent="Escolha “Salvar imagem” para guardar na galeria.";
+        if(guestData.i) post({tipo:"revelou", sorteio:guestData.i, nome:guestData.d, acao:"salvou imagem"});
+      }catch(e){ if(e && e.name!=="AbortError") throw e; }
+    } else {
+      var url=URL.createObjectURL(blob), a=document.createElement("a");
+      a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+      msg.textContent="Imagem baixada! Procure na pasta Downloads.";
+      if(guestData.i) post({tipo:"revelou", sorteio:guestData.i, nome:guestData.d, acao:"salvou imagem"});
+    }
+  }catch(e){
+    msg.textContent="Não deu para gerar a imagem. Tire um print da tela.";
+  }
+  btn.disabled=false; btn.textContent="📸 Salvar no celular";
+});
+
+$("#w-save").addEventListener("click", async function(){
+  if(!guestData||!guestData.i) return;
+  var btn=this, msg=$("#w-msg"); btn.disabled=true; msg.className="small"; msg.textContent="Salvando…";
+  var ok=await post({tipo:"desejo", sorteio:guestData.i, nome:guestData.d, texto:$("#w-text").value.slice(0,500)});
+  msg.className="small "+(ok?"ok":"bad");
+  msg.textContent= ok ? "✓ Lista salva!" : "Não consegui salvar. Tente de novo.";
+  btn.disabled=false;
+});
+$("#g-hide").addEventListener("click", function(){
+  $("#g-reveal").classList.add("hidden");
+  $("#g-hello").classList.remove("hidden");
+});
+
+/* ---------- organizador ---------- */
+var adminReady=false, state=null, parsed=[];
+function initAdmin(){
+  state=load();
+  if(!adminReady){
+    adminReady=true;
+    ["#a-ev","#a-dt","#a-vl"].forEach(function(id,i){
+      var k=["ev","dt","vl"][i];
+      $(id).addEventListener("input", function(e){ state[k]=e.target.value; save(state); });
+    });
+    $("#a-fixed").addEventListener("input", function(e){ state.fixed=e.target.value; save(state); $("#a-ferr").textContent=""; });
+    $("#a-list").addEventListener("input", function(e){ state.lista=e.target.value; save(state); check(); });
+    $("#a-base").addEventListener("input", function(e){ state.base=e.target.value.trim(); save(state); renderItems(); });
+    $("#a-draw").addEventListener("click", doDraw);
+    $("#a-reset").addEventListener("click", resetDraw);
+  }
+  $("#a-ev").value=state.ev||"";
+  $("#a-dt").value=state.dt||"";
+  $("#a-vl").value=state.vl||"";
+  $("#a-list").value=state.lista||"";
+  $("#a-fixed").value=state.fixed||"";
+  $("#a-base").value=state.base||BASE_URL;
+  check();
+  renderItems();
+  if(hasBackend()) sync().catch(function(){ setSync("Não consegui falar com a planilha agora.", true); });
+  else setSync("Planilha de controle ainda não conectada.", true);
+}
+function parseList(txt){
+  return String(txt||"").split(/\r?\n/).map(function(l){ return l.trim(); }).filter(Boolean).map(function(l){
+    var p=l.split(/[;\t,]/).map(function(x){ return x.trim(); });
+    return { nome:p[0]||"", tel:p[1]||"", grupo:(p[2]||"").toLowerCase() };
+  });
+}
+function check(){
+  parsed=parseList($("#a-list").value);
+  var box=$("#a-check"); box.textContent="";
+  var problems=0, seen={};
+  if(!parsed.length){ $("#a-draw").disabled=true; return; }
+  var t=document.createElement("table");
+  t.innerHTML="<thead><tr><th>#</th><th>Nome</th><th>Celular</th><th>Grupo</th></tr></thead>";
+  var tb=document.createElement("tbody");
+  parsed.forEach(function(p,i){
+    var tr=document.createElement("tr");
+    var msgs=[];
+    if(!p.nome) msgs.push("sem nome");
+    if(digits(p.tel).length<10) msgs.push("celular incompleto");
+    var nk=p.nome.toLowerCase();
+    if(nk && seen[nk]) msgs.push("nome repetido");
+    seen[nk]=1;
+    if(msgs.length) problems++;
+    [String(i+1), p.nome||"—", p.tel?fmtPhone(p.tel):"—", p.grupo||""].forEach(function(v,j){
+      var td=document.createElement("td"); td.textContent=v;
+      if(j===3 && v){ td.textContent=""; var s=document.createElement("span"); s.className="pill"; s.textContent=v; td.appendChild(s); }
+      tr.appendChild(td);
+    });
+    if(msgs.length){ var td2=tr.children[1]; var b=document.createElement("div"); b.className="bad small"; b.textContent="⚠ "+msgs.join(", "); td2.appendChild(b); }
+    tb.appendChild(tr);
+  });
+  t.appendChild(tb);
+  var sum=document.createElement("p");
+  sum.className=problems?"bad":"ok";
+  sum.textContent=problems ? (problems+" linha(s) precisam de ajuste.") : (parsed.length+" participantes prontos ✓");
+  if(!problems && parsed.length<3){ sum.className="bad"; sum.textContent="Precisa de pelo menos 3 participantes."; }
+  box.appendChild(sum); box.appendChild(t);
+  $("#a-draw").disabled = problems>0 || parsed.length<3;
+}
+function norm(x){ return String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim(); }
+function parseFixed(txt, ps){
+  var fixed={}, usedR={}, lines=String(txt||"").split(/\r?\n/).map(function(l){ return l.trim(); }).filter(Boolean);
+  function find(n){ var k=norm(n); for(var i=0;i<ps.length;i++) if(norm(ps[i].nome)===k) return i; return -1; }
+  for(var i=0;i<lines.length;i++){
+    var parts=lines[i].split(/\s*(?:→|->|=>|>)\s*/);
+    if(parts.length!==2) return {erro:"Não entendi a linha: “"+lines[i]+"”. Use o formato Nome → Nome."};
+    var a=find(parts[0]), b=find(parts[1]);
+    if(a<0) return {erro:"“"+parts[0]+"” não está na lista de participantes."};
+    if(b<0) return {erro:"“"+parts[1]+"” não está na lista de participantes."};
+    if(a===b) return {erro:"Ninguém pode tirar a si mesmo ("+parts[0]+")."};
+    if(fixed[a]!==undefined) return {erro:parts[0]+" aparece mais de uma vez como quem tira."};
+    if(usedR[b]) return {erro:parts[1]+" aparece mais de uma vez como quem é tirado."};
+    fixed[a]=b; usedR[b]=1;
+  }
+  return {fixed:fixed};
+}
+function sortear(ps, fixed){
+  fixed=fixed||{};
+  var n=ps.length, idx=new Array(n), freeG=[], freeR=[];
+  for(var i=0;i<n;i++){ if(fixed[i]!==undefined) idx[i]=fixed[i]; else freeG.push(i); }
+  var taken={}; Object.keys(fixed).forEach(function(k){ taken[fixed[k]]=1; });
+  for(var i=0;i<n;i++) if(!taken[i]) freeR.push(i);
+  for(var t=0;t<20000;t++){
+    for(var a=freeR.length-1;a>0;a--){ var j=rand(a+1); var tmp=freeR[a]; freeR[a]=freeR[j]; freeR[j]=tmp; }
+    var ok=true;
+    for(var k=0;k<freeG.length;k++){
+      var g=freeG[k], r=freeR[k];
+      if(r===g || (ps[g].grupo && ps[g].grupo===ps[r].grupo)){ ok=false; break; }
+      idx[g]=r;
+    }
+    if(ok) return idx.slice();
+  }
+  return null;
+}
+async function doDraw(){
+  var err=$("#a-derr"); err.textContent="";
+  if(state.links && state.links.length && !doDraw.confirm){
+    doDraw.confirm=true;
+    $("#a-draw").textContent="Já existe um sorteio. Toque de novo para refazer";
+    setTimeout(function(){ doDraw.confirm=false; $("#a-draw").textContent="🎲 Sortear e gerar os links"; }, 5000);
+    return;
+  }
+  doDraw.confirm=false;
+  if(!adminPw){ err.textContent="Saia e entre de novo com a senha antes de sortear."; return; }
+  var ps=parsed.slice();
+  $("#a-ferr").textContent="";
+  var fx=parseFixed(state.fixed, ps);
+  if(fx.erro){ $("#a-ferr").textContent=fx.erro; return; }
+  var res=sortear(ps, fx.fixed);
+  if(!res){ err.textContent="Não deu para sortear com esses grupos. Tem gente demais no mesmo grupo; ajuste e tente de novo."; return; }
+  var btn=$("#a-draw"); btn.disabled=true; btn.textContent="Gerando links…";
+  var prog=$("#a-prog"); prog.classList.remove("hidden"); var bar=prog.querySelector("i"); bar.style.width="0";
+  var links=[], drawId=b32enc(randBytes(5)), audit=[];
+  try{
+    for(var i=0;i<ps.length;i++){
+      var payload={d:ps[i].nome, r:ps[res[i]].nome, i:drawId};
+      audit.push(fx.fixed[i]!==undefined ? {d:ps[i].nome, r:ps[res[i]].nome, f:1} : {d:ps[i].nome, r:ps[res[i]].nome});
+      if(state.ev) payload.e=state.ev;
+      if(state.dt) payload.t=state.dt;
+      if(state.vl) payload.v=state.vl;
+      var code=await lock(payload, ps[i].tel);
+      links.push({nome:ps[i].nome, tel:ps[i].tel, code:code, sent:false});
+      bar.style.width=Math.round((i+1)/ps.length*100)+"%";
+    }
+  }catch(e){
+    err.textContent="Não consegui gerar os links neste navegador. Tente no Chrome.";
+    btn.disabled=false; btn.textContent="🎲 Sortear e gerar os links"; return;
+  }
+  res=null;
+  var ts=Date.now();
+  var drawnAt=new Date(ts).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+  var pacote=null;
+  try{
+    pacote=await lockPw({ts:ts, drawnAt:drawnAt, ev:state.ev||"", dt:state.dt||"", vl:state.vl||"",
+      links:links.map(function(l){ return {nome:l.nome, tel:l.tel, code:l.code}; }), audit:audit}, adminPw);
+  }catch(e){}
+  audit=null;
+  state.links=links; state.drawId=drawId; state.ts=ts; state.drawnAt=drawnAt; state.pacote=pacote; delete state.audit;
+  save(state);
+  if(pacote){
+    post({tipo:"sorteio", familia:famId, h:adminH, sorteio:drawId, ts:ts, participantes:links.map(function(l){ return l.nome; }).join(", "), pacote:pacote})
+      .then(function(ok){ setSync(ok ? "✓ Sorteio enviado para a planilha." : "⚠ Não consegui guardar na planilha. Confira a internet e sorteie de novo.", !ok); });
+  }
+  btn.disabled=false; btn.textContent="🎲 Sortear e gerar os links";
+  setTimeout(function(){ prog.classList.add("hidden"); }, 600);
+  renderItems();
+  $("#a-send").scrollIntoView({behavior:"smooth"});
+}
+/* ---------- sincronização com a planilha ---------- */
+function setSync(txt, bad){ var el=$("#a-sync"); if(!el) return; el.textContent=txt||""; el.className="small "+(bad?"bad":"muted"); }
+function fillEventInputs(){ $("#a-ev").value=state.ev||""; $("#a-dt").value=state.dt||""; $("#a-vl").value=state.vl||""; }
+async function sync(){
+  if(!hasBackend()||!adminPw) return null;
+  var d=await getData(state.drawId||"");
+  var u=d && d.ultimo;
+  if(u && u.pacote && Number(u.ts)>Math.max(state.ts||0, state.resetAt||0)){
+    var pack=await unlockPw(String(u.pacote), adminPw);
+    var sentPrev={};
+    if(state.drawId===u.sorteio) (state.links||[]).forEach(function(l){ if(l.sent) sentPrev[l.nome]=1; });
+    state.links=pack.links.map(function(l){ return {nome:l.nome, tel:l.tel, code:l.code, sent:!!sentPrev[l.nome]}; });
+    state.drawId=String(u.sorteio); state.ts=pack.ts; state.drawnAt=pack.drawnAt; state.pacote=String(u.pacote);
+    state.ev=pack.ev; state.dt=pack.dt; state.vl=pack.vl; delete state.audit;
+    save(state); fillEventInputs(); renderItems();
+    d=await getData(state.drawId);
+    setSync("✓ Sorteio de "+(state.drawnAt||"")+" recuperado da planilha.");
+  } else if(state.drawId && d && d.sorteio!==state.drawId){
+    d=await getData(state.drawId);
+  }
+  return d;
+}
+
+/* ---------- abas ---------- */
+function showTab(id){
+  document.querySelectorAll(".tab").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-tab")===id); });
+  ["t-sorteio","t-acomp","t-audit"].forEach(function(t){ $("#"+t).classList.toggle("hidden", t!==id); });
+  if(id==="t-acomp") loadTracking();
+  if(id!=="t-audit") hideAudit();
+}
+document.querySelectorAll(".tab").forEach(function(b){ b.addEventListener("click", function(){ showTab(b.getAttribute("data-tab")); }); });
+
+/* ---------- acompanhamento ---------- */
+function fmtWhen(v){
+  var d=new Date(v); if(isNaN(d)) return "";
+  return d.toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+}
+function cobrarMsg(it){
+  var ev=state.ev||TITULO;
+  return "Oi, "+it.nome+"! 😉\n\nVocê ainda não viu quem tirou no *"+ev+"*.\n\nToque no link, digite o número do seu celular e descubra:\n"+linkFor(it)+"\n\n🤫 Não conte para ninguém!";
+}
+function note(box, txt, cls){ var p=document.createElement("p"); p.className=cls||"muted"; p.textContent=txt; box.appendChild(p); }
+async function loadTracking(){
+  var sum=$("#m-summary"), list=$("#m-list"); sum.textContent=""; list.textContent="";
+  if(!hasBackend()){ note(sum,"A planilha de controle ainda não está conectada, então não dá para acompanhar.","bad"); return; }
+  note(sum,"Carregando…");
+  var data;
+  try{ data=await sync(); }
+  catch(e){ sum.textContent=""; note(sum,"Não consegui falar com a planilha agora. Toque em Atualizar para tentar de novo.","bad"); return; }
+  sum.textContent="";
+  if(!state.links||!state.links.length){ note(sum,"Ainda não tem sorteio feito. Faça o sorteio na aba Sorteio."); return; }
+  if(!state.drawId){ note(sum,"Este sorteio foi feito antes do acompanhamento existir. Para acompanhar, faça um novo sorteio e reenvie os links.","bad"); return; }
+  data=data||{};
+  var first={}, saved={};
+  (data.revelacoes||[]).forEach(function(x){
+    var k=String(x.nome).toLowerCase();
+    if(!first[k] || new Date(x.quando)<new Date(first[k])) first[k]=x.quando;
+    if(x.acao==="salvou imagem") saved[k]=true;
+  });
+  var total=state.links.length, done=state.links.filter(function(it){ return first[it.nome.toLowerCase()]; }).length;
+  var stats=document.createElement("div"); stats.className="stats";
+  [[done,"já revelaram",""],[total-done,"faltam",(total-done)?"warn":""],[Math.round(done/total*100)+"%","concluído",""]].forEach(function(a){
+    var d=document.createElement("div"); d.className="stat "+a[2];
+    var b=document.createElement("b"); b.textContent=a[0]; var sp=document.createElement("span"); sp.textContent=a[1];
+    d.appendChild(b); d.appendChild(sp); stats.appendChild(d);
+  });
+  sum.appendChild(stats);
+  var pr=document.createElement("div"); pr.className="progress"; var bar=document.createElement("i"); bar.style.width=Math.round(done/total*100)+"%"; pr.appendChild(bar); sum.appendChild(pr);
+  var items=state.links.slice().sort(function(a,b){
+    var fa=!!first[a.nome.toLowerCase()], fb=!!first[b.nome.toLowerCase()];
+    return fa===fb ? a.nome.localeCompare(b.nome,"pt-BR") : (fa?1:-1);
+  });
+  items.forEach(function(it){
+    var k=it.nome.toLowerCase(), when=first[k];
+    var row=document.createElement("div"); row.className="item"+(when?" sent":"");
+    var who=document.createElement("div"); who.className="who";
+    var b=document.createElement("b"); b.textContent=it.nome;
+    var st=document.createElement("span"); st.className="status "+(when?"ok":"wait");
+    st.textContent= when ? ("✓ Revelou em "+fmtWhen(when)+(saved[k]?" · salvou a imagem":"")) : ("⏳ Ainda não revelou"+(it.sent?" (link enviado)":" (link não enviado)"));
+    who.appendChild(b); who.appendChild(st); row.appendChild(who);
+    if(!when && (state.base||BASE_URL)){
+      var wa=document.createElement("a"); wa.className="btn wa sm"; wa.target="_blank"; wa.rel="noopener";
+      wa.href="https://wa.me/"+waNumber(it.tel)+"?text="+encodeURIComponent(cobrarMsg(it));
+      wa.textContent="Cobrar no WhatsApp"; row.appendChild(wa);
+    }
+    list.appendChild(row);
+  });
+}
+$("#m-refresh").addEventListener("click", loadTracking);
+
+/* ---------- auditoria ---------- */
+function hideAudit(){ $("#u-out").classList.add("hidden"); $("#u-body").textContent=""; $("#u-form").classList.remove("hidden"); $("#u-pass").value=""; $("#u-err").textContent=""; }
+$("#u-hide").addEventListener("click", hideAudit);
+$("#u-form").addEventListener("submit", async function(e){
+  e.preventDefault();
+  var err=$("#u-err"); err.textContent="";
+  var pw=$("#u-pass").value.trim();
+  if(await hashPw(pw)!==adminH){ err.textContent="Senha incorreta."; return; }
+  try{ await sync(); }catch(x){}
+  var code=state.pacote||state.audit;
+  if(!code){ err.textContent = state.links&&state.links.length ? "Este sorteio foi feito antes da auditoria existir. Faça um novo sorteio para ter esse registro." : "Ainda não tem sorteio feito."; return; }
+  var rows;
+  try{ var res=await unlockPw(code, pw); rows=Array.isArray(res)?res:res.audit; }catch(x){ err.textContent="Não consegui abrir o registro do sorteio."; return; }
+  var body=$("#u-body"); body.textContent="";
+  rows.slice().sort(function(a,b){ return a.d.localeCompare(b.d,"pt-BR"); }).forEach(function(x){
+    var tr=document.createElement("tr");
+    [x.d,"→",x.r+(x.f?"  (par combinado)":"")].forEach(function(v){ var td=document.createElement("td"); td.textContent=v; tr.appendChild(td); });
+    body.appendChild(tr);
+  });
+  var givers={}, recv={}, ok=true;
+  rows.forEach(function(x){ if(x.d===x.r) ok=false; givers[x.d]=1; recv[x.r]=(recv[x.r]||0)+1; });
+  Object.keys(recv).forEach(function(k){ if(recv[k]!==1||!givers[k]) ok=false; });
+  if(Object.keys(givers).length!==Object.keys(recv).length) ok=false;
+  $("#u-info").textContent="Sorteio de "+(state.drawnAt||"")+" · "+rows.length+" participantes";
+  var chk=$("#u-check"); chk.className="small "+(ok?"ok":"bad");
+  chk.textContent= ok ? "✓ Conferido: ninguém tirou a si mesmo e cada pessoa foi tirada exatamente uma vez." : "⚠ Algo não bate neste sorteio. Recomendo sortear de novo.";
+  $("#u-form").classList.add("hidden"); $("#u-out").classList.remove("hidden");
+});
+
+function linkFor(it){ return (state.base||BASE_URL).replace(/#.*$/,"")+"#"+famId+"."+it.code; }
+function msgFor(it){
+  var ev=state.ev||TITULO;
+  return "Oi, "+it.nome+"! 🎁\n\nVocê está no *"+ev+"*!\n\nToque no link abaixo, digite o número do seu celular e descubra quem você tirou:\n"+linkFor(it)+"\n\n🤫 Não conte para ninguém!";
+}
+function renderItems(){
+  var sec=$("#a-send"), box=$("#a-items");
+  box.textContent="";
+  if(!state.links||!state.links.length){ sec.classList.add("hidden"); return; }
+  sec.classList.remove("hidden");
+  if(!(state.base||BASE_URL)){
+    var w=document.createElement("p"); w.className="bad";
+    w.textContent="Preencha acima o endereço do site para gerar os botões de envio.";
+    box.appendChild(w);
+  }
+  var sent=state.links.filter(function(x){ return x.sent; }).length;
+  $("#a-drawn").textContent="Sorteio feito em "+(state.drawnAt||"")+" · "+sent+" de "+state.links.length+" enviados";
+  state.links.forEach(function(it,i){
+    var row=document.createElement("div"); row.className="item"+(it.sent?" sent":"");
+    var who=document.createElement("div"); who.className="who";
+    var b=document.createElement("b"); b.textContent=(it.sent?"✓ ":"")+it.nome;
+    var s=document.createElement("span"); s.textContent=fmtPhone(it.tel);
+    who.appendChild(b); who.appendChild(s);
+    if(!(state.base||BASE_URL)){ row.appendChild(who); box.appendChild(row); return; }
+    var wa=document.createElement("a"); wa.className="btn wa sm"; wa.target="_blank"; wa.rel="noopener";
+    wa.href="https://wa.me/"+waNumber(it.tel)+"?text="+encodeURIComponent(msgFor(it));
+    wa.textContent="Enviar no WhatsApp";
+    wa.addEventListener("click", function(){ state.links[i].sent=true; save(state); setTimeout(renderItems, 300); });
+    var cp=document.createElement("button"); cp.type="button"; cp.className="btn ghost sm"; cp.textContent="Copiar mensagem";
+    cp.addEventListener("click", function(){
+      var txt=msgFor(it);
+      navigator.clipboard.writeText(txt).then(function(){ cp.textContent="Copiada ✓"; setTimeout(function(){ cp.textContent="Copiar mensagem"; },1800); })
+      .catch(function(){
+        var ta=document.createElement("textarea"); ta.value=txt; ta.style.minHeight="120px"; row.appendChild(ta); ta.select();
+        cp.textContent="Selecione e copie abaixo";
+      });
+    });
+    row.appendChild(who); row.appendChild(wa); row.appendChild(cp);
+    box.appendChild(row);
+  });
+}
+function resetDraw(){
+  var b=$("#a-reset");
+  if(!resetDraw.confirm){
+    resetDraw.confirm=true; b.textContent="Tem certeza? Toque de novo para apagar";
+    setTimeout(function(){ resetDraw.confirm=false; b.textContent="Apagar sorteio e começar de novo"; }, 5000);
+    return;
+  }
+  resetDraw.confirm=false; b.textContent="Apagar sorteio e começar de novo";
+  delete state.links; delete state.drawnAt; delete state.drawId; delete state.audit; delete state.pacote; delete state.ts;
+  state.resetAt=Date.now(); save(state); renderItems();
+}
+
+route();
+})();
+</script>
+</body>
+</html>
