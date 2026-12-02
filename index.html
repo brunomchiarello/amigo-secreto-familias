@@ -22,6 +22,7 @@ body{background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-ser
 h1,h2{font-family:Fraunces,Georgia,serif;color:var(--green);line-height:1.15;margin:0 0 8px}
 h1{font-size:34px;font-weight:800}
 h2{font-size:22px;font-weight:600}
+h3{font-family:Fraunces,Georgia,serif;color:var(--green);font-size:19px;font-weight:600;margin:24px 0 8px}
 p{margin:0 0 12px}
 .muted{color:var(--muted)}
 .small{font-size:15px}
@@ -208,7 +209,7 @@ th{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute
     <button id="g-show" class="btn block red" type="button">🎁 Revelar quem eu tirei</button>
     <div id="w-box" class="hidden" style="text-align:left;margin-top:26px;padding-top:20px;border-top:2px dashed var(--line)">
       <h2 style="font-size:20px">🎀 Minha lista de desejos</h2>
-      <p class="small muted">Escreva o que você gostaria de ganhar (tamanhos, cores, gostos). Quem tirou você vai ver.</p>
+      <p class="small muted">Escreva o que você gostaria de ganhar (tamanhos, cores, gostos). Quem tirou você e quem organiza vão ver.</p>
       <textarea id="w-text" maxlength="500" style="min-height:110px" placeholder="Ex.: camisa tamanho M, livro de receitas, chocolate, meias…"></textarea>
       <button id="w-save" class="btn sm" type="button" style="margin-top:10px">Salvar minha lista</button>
       <span id="w-msg" class="small" style="margin-left:8px"></span>
@@ -268,6 +269,28 @@ th{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute
   <p class="foot"><a id="l-forgot" href="#">Esqueci a senha</a> · <a href="#">Início</a></p>
 </main>
 
+<!-- ============ PAINEL DO GESTOR DO SITE ============ -->
+<main id="v-gestor" class="wrap wide hidden">
+  <div class="ribbon">Gestão do site</div>
+  <h1>Painel do gestor</h1>
+  <section id="s-lock" class="card">
+    <form id="s-form" autocomplete="off">
+      <div class="field"><label for="s-pass">Senha do gestor</label><input id="s-pass" type="password" autocomplete="current-password"></div>
+      <button class="btn block" type="submit">Entrar</button>
+      <p id="s-err" class="bad small" style="margin-top:10px"></p>
+    </form>
+  </section>
+  <div id="s-main" class="hidden">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px">
+      <button id="s-refresh" class="btn ghost sm" type="button">↻ Atualizar</button>
+      <button id="s-out" class="btn ghost sm" type="button">Sair</button>
+      <span id="s-count" class="small muted"></span>
+    </div>
+    <div id="s-list" class="list" style="margin-top:16px"></div>
+    <section id="s-det" class="card hidden"></section>
+  </div>
+</main>
+
 <!-- ============ TELA DO ORGANIZADOR ============ -->
 <main id="v-admin" class="wrap wide hidden">
   <div class="adminhead">
@@ -284,6 +307,7 @@ th{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute
   <nav class="tabs" role="tablist">
     <button class="tab on" type="button" data-tab="t-sorteio">🎲 Sorteio</button>
     <button class="tab" type="button" data-tab="t-acomp">👀 Acompanhamento</button>
+    <button class="tab" type="button" data-tab="t-desejos">🎀 Desejos</button>
     <button class="tab" type="button" data-tab="t-audit">🔐 Auditoria</button>
   </nav>
 
@@ -342,15 +366,27 @@ Lucas (neto); 48991114444"></textarea>
         <h2 style="margin:0">Quem já viu o amigo secreto</h2>
         <button id="m-refresh" class="btn ghost sm" type="button">↻ Atualizar</button>
       </div>
-      <p class="small muted" style="margin:6px 0 14px">Mostra quem já abriu o link e revelou. O nome que a pessoa tirou não aparece aqui.</p>
+      <p class="small muted" style="margin:6px 0 14px">Mostra quem já abriu o link e revelou. O nome que a pessoa tirou não aparece aqui. O conteúdo das listas está na aba Desejos.</p>
       <div id="m-summary"></div>
       <div id="m-list" class="list" style="margin-top:16px"></div>
     </section>
     <section class="card">
       <h2 style="margin:0 0 6px">Quem já escreveu a lista de desejos</h2>
-      <p class="small muted" style="margin:0 0 14px">Mostra quem já preencheu a lista. O que cada pessoa escreveu não aparece aqui.</p>
+      <p class="small muted" style="margin:0 0 14px">Mostra quem já preencheu a lista. O conteúdo fica na aba Desejos.</p>
       <div id="m-wsummary"></div>
       <div id="m-wlist" class="list" style="margin-top:16px"></div>
+    </section>
+  </div>
+
+  <div id="t-desejos" class="hidden">
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <h2 style="margin:0">Listas de desejos</h2>
+        <button id="d-refresh" class="btn ghost sm" type="button">↻ Atualizar</button>
+      </div>
+      <p class="small muted" style="margin:6px 0 14px">Aqui você vê o que cada pessoa escreveu. Salve como imagem ou envie no grupo da família para facilitar as compras.</p>
+      <div id="d-list" class="list"></div>
+      <div id="d-actions"></div>
     </section>
   </div>
 
@@ -512,7 +548,7 @@ async function loadFamily(id){
 }
 
 /* ---------- roteamento ---------- */
-var VIEWS=["#v-home","#v-criar","#v-load","#v-nf","#v-guest","#v-admin","#v-lock","#v-reset"];
+var VIEWS=["#v-gestor","#v-home","#v-criar","#v-load","#v-nf","#v-guest","#v-admin","#v-lock","#v-reset"];
 function show(id){ VIEWS.forEach(function(v){ $(v).classList.add("hidden"); }); $(id).classList.remove("hidden"); window.scrollTo(0,0); }
 var routeSeq=0, authed=false, adminPw="";
 function setFamId(id){
@@ -523,6 +559,7 @@ function setFamId(id){
 async function route(){
   var my=++routeSeq, h=(location.hash||"").slice(1), m;
   if(h==="criar"){ FAM=null; applyFam(); show("#v-criar"); initCriar(); return; }
+  if(h==="gestor"){ FAM=null; applyFam(); show("#v-gestor"); initGestor(); return; }
   var kind=null, id=null, code=null;
   if((m=/^org\.([a-z0-9-]+)$/.exec(h))){ kind="org"; id=m[1]; }
   else if((m=/^esqueci\.([a-z0-9-]+)$/.exec(h))){ kind="reset"; id=m[1]; }
@@ -1013,8 +1050,9 @@ async function sync(){
 /* ---------- abas ---------- */
 function showTab(id){
   document.querySelectorAll(".tab").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-tab")===id); });
-  ["t-sorteio","t-acomp","t-audit"].forEach(function(t){ $("#"+t).classList.toggle("hidden", t!==id); });
+  ["t-sorteio","t-acomp","t-desejos","t-audit"].forEach(function(t){ $("#"+t).classList.toggle("hidden", t!==id); });
   if(id==="t-acomp") loadTracking();
+  if(id==="t-desejos") loadWishes();
   if(id!=="t-audit") hideAudit();
 }
 document.querySelectorAll(".tab").forEach(function(b){ b.addEventListener("click", function(){ showTab(b.getAttribute("data-tab")); }); });
@@ -1143,7 +1181,7 @@ async function checkShort(links){
 }
 async function publicarLinks(drawId, links){
   if(!hasBackend()) return;
-  await post({tipo:"links", familia:famId, h:adminH, sorteio:drawId, links:links.map(function(l){ return {sid:l.sid, code:l.code}; })}, false);
+  await post({tipo:"links", familia:famId, h:adminH, sorteio:drawId, links:links.map(function(l){ return {sid:l.sid, code:l.code, nome:l.nome}; })}, false);
   var ok=await checkShort(links);
   if(state.drawId!==drawId) return;
   state.short=ok; save(state); renderItems();
@@ -1199,6 +1237,250 @@ function resetDraw(){
   resetDraw.confirm=false; b.textContent="Apagar sorteio e começar de novo";
   delete state.links; delete state.drawnAt; delete state.drawId; delete state.audit; delete state.pacote; delete state.ts;
   state.resetAt=Date.now(); save(state); renderItems();
+}
+
+/* ---------- imagem e texto das listas de desejos ---------- */
+function mk(tag, cls, txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
+async function makeWishImage(titulo, sub, itens){
+  try{ await document.fonts.ready; }catch(e){}
+  var W=1080, PAD=70, IN=W-2*PAD-60, probe=document.createElement("canvas").getContext("2d");
+  probe.font="600 32px Nunito, sans-serif";
+  var blocos=itens.map(function(it){ return {nome:it.nome, linhas:String(it.texto).split(/\n+/).reduce(function(a,par){ return a.concat(wrap(probe, par, IN)); }, [])}; });
+  var H=330, bh=blocos.map(function(b){ return 110+b.linhas.length*44; });
+  bh.forEach(function(h){ H+=h+24; }); H+=150;
+  var c=document.createElement("canvas"); c.width=W; c.height=H; var x=c.getContext("2d");
+  var g=x.createLinearGradient(0,0,W,H); g.addColorStop(0,"#1f4d3a"); g.addColorStop(1,"#143426"); x.fillStyle=g; x.fillRect(0,0,W,H);
+  x.textAlign="center"; x.textBaseline="alphabetic";
+  x.fillStyle="#f5e6c4"; x.font="800 30px Nunito, sans-serif"; x.fillText("🎀  LISTAS DE DESEJOS", W/2, 100);
+  x.fillStyle="#fff"; x.font="800 46px Fraunces, Georgia, serif";
+  var y=170; wrap(x, titulo, W-160).forEach(function(l){ x.fillText(l, W/2, y); y+=56; });
+  if(sub){ x.fillStyle="#d8e6dc"; x.font="italic 600 30px Fraunces, Georgia, serif"; x.fillText(sub, W/2, y); }
+  y=300;
+  blocos.forEach(function(b,i){
+    var h=bh[i];
+    x.fillStyle="rgba(255,255,255,.09)"; x.strokeStyle="rgba(214,162,62,.7)"; x.lineWidth=3;
+    if(x.roundRect){ x.beginPath(); x.roundRect(PAD,y,W-2*PAD,h,24); x.fill(); x.stroke(); } else { x.fillRect(PAD,y,W-2*PAD,h); x.strokeRect(PAD,y,W-2*PAD,h); }
+    x.textAlign="left"; x.fillStyle="#d6a23e"; x.font="800 38px Fraunces, Georgia, serif"; x.fillText(b.nome, PAD+30, y+58);
+    x.fillStyle="#fff"; x.font="600 32px Nunito, sans-serif";
+    b.linhas.forEach(function(l,j){ x.fillText(l, PAD+30, y+108+j*44); });
+    y+=h+24;
+  });
+  x.textAlign="center"; x.fillStyle="#f5e6c4"; x.font="700 30px Nunito, sans-serif"; x.fillText("🎁  Boas compras!", W/2, H-60);
+  return new Promise(function(ok){ c.toBlob(ok, "image/png"); });
+}
+async function entregarImagem(blob, name, titulo){
+  var file=null; try{ file=new File([blob], name, {type:"image/png"}); }catch(e){}
+  if(file && navigator.canShare && navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file], title:titulo}); return "Escolha o grupo da família ou “Salvar imagem”."; }
+    catch(e){ if(e && e.name==="AbortError") return ""; throw e; }
+  }
+  var url=URL.createObjectURL(blob), a=document.createElement("a");
+  a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  return "Imagem baixada! Procure na pasta Downloads.";
+}
+function wishText(titulo, itens){
+  return "🎀 *Listas de desejos — "+titulo+"*\n\n"+itens.map(function(it){ return "*"+it.nome+":* "+String(it.texto).replace(/\s*\n+\s*/g," / "); }).join("\n\n")+"\n\n🎁 Boas compras!";
+}
+/* botões "salvar como imagem" e "enviar no WhatsApp" para um conjunto de listas */
+function wishButtons(box, getItens, titulo, sub){
+  box.textContent="";
+  var row=mk("div"); row.style.cssText="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px";
+  var bi=mk("button","btn sm","📸 Salvar como imagem"); bi.type="button";
+  var bw=mk("a","btn wa sm","💬 Enviar texto no WhatsApp"); bw.target="_blank"; bw.rel="noopener";
+  var msg=mk("p","small muted"); msg.style.marginTop="8px";
+  bi.addEventListener("click", async function(){
+    var itens=getItens().filter(function(i){ return String(i.texto).replace(/\s/g,""); });
+    if(!itens.length){ msg.textContent="Ainda não tem nenhuma lista escrita."; return; }
+    bi.disabled=true; bi.textContent="Gerando imagem…"; msg.textContent="";
+    try{ var blob=await makeWishImage(titulo, sub, itens); msg.textContent=await entregarImagem(blob, "listas-de-desejos.png", "Listas de desejos"); }
+    catch(e){ msg.textContent="Não deu para gerar a imagem. Tire um print da tela."; }
+    bi.disabled=false; bi.textContent="📸 Salvar como imagem";
+  });
+  bw.addEventListener("click", function(ev){
+    var itens=getItens().filter(function(i){ return String(i.texto).replace(/\s/g,""); });
+    if(!itens.length){ ev.preventDefault(); msg.textContent="Ainda não tem nenhuma lista escrita."; return; }
+    bw.href="https://wa.me/?text="+encodeURIComponent(wishText(titulo, itens));
+  });
+  bw.href="https://wa.me/?text="; 
+  row.appendChild(bi); row.appendChild(bw); box.appendChild(row); box.appendChild(msg);
+}
+
+/* ---------- aba Desejos do organizador ---------- */
+var wishNow=[];
+async function loadWishes(){
+  var list=$("#d-list"), act=$("#d-actions"); list.textContent=""; act.textContent="";
+  if(!hasBackend()){ note(list,"A planilha de controle ainda não está conectada.","bad"); return; }
+  note(list,"Carregando…");
+  var data;
+  try{ data=await sync(); }catch(e){ list.textContent=""; note(list,"Não consegui falar com a planilha agora. Toque em Atualizar.","bad"); return; }
+  list.textContent="";
+  if(!state.links||!state.links.length||!state.drawId){ note(list,"Ainda não tem sorteio feito. Faça o sorteio na aba Sorteio."); return; }
+  if(!data||!Array.isArray(data.listas)){ note(list,"Para ver as listas, atualize o código da planilha (Apps Script) e crie uma nova versão da implantação.","bad"); return; }
+  var mapa={}; data.listas.forEach(function(l){ mapa[String(l.nome).toLowerCase()]=l.texto; });
+  wishNow=state.links.map(function(it){ return {nome:it.nome, texto:mapa[it.nome.toLowerCase()]||""}; });
+  wishNow.forEach(function(w){
+    var row=mk("div","item"+(w.texto?" sent":"")); var who=mk("div","who");
+    who.appendChild(mk("b","",w.nome));
+    var sp=mk("span","", w.texto||"⏳ Ainda não escreveu"); sp.style.cssText="white-space:pre-wrap;display:block;color:"+(w.texto?"var(--ink)":"var(--muted)");
+    who.appendChild(sp); row.appendChild(who); list.appendChild(row);
+  });
+  wishButtons(act, function(){ return wishNow; }, state.ev||TITULO, FAM&&FAM.subtitulo||"");
+}
+$("#d-refresh").addEventListener("click", loadWishes);
+
+/* ---------- painel do gestor do site ---------- */
+var gestorH="", gestorLista=[];
+function gSet(h){ gestorH=h; try{ if(h) sessionStorage.setItem("as2.gestor",h); else sessionStorage.removeItem("as2.gestor"); }catch(e){} }
+function gErro(j){ return j&&j.erro==="limite" ? "Muitas tentativas erradas. Espere 15 minutos." : j&&j.erro==="config" ? "O gestor ainda não foi configurado: troque SENHA_GESTOR no código da planilha e crie uma nova versão." : "Senha incorreta."; }
+function initGestor(){
+  $("#s-main").classList.add("hidden"); $("#s-lock").classList.remove("hidden"); $("#s-err").textContent=""; $("#s-pass").value="";
+  try{ gestorH=sessionStorage.getItem("as2.gestor")||""; }catch(e){ gestorH=""; }
+  if(gestorH) gLoad(true);
+}
+$("#s-form").addEventListener("submit", async function(e){
+  e.preventDefault(); var err=$("#s-err"); err.textContent="";
+  var pw=$("#s-pass").value; if(!pw) return;
+  try{
+    var h=await sha("amigo-secreto-gestor:"+pw), j=await api({acao:"gestor", g:h});
+    if(!j.ok){ err.textContent=gErro(j); return; }
+    gSet(h); gShow(j);
+  }catch(x){ err.textContent="Não consegui falar com a planilha agora."; }
+});
+async function gLoad(quiet){
+  try{
+    var j=await api({acao:"gestor", g:gestorH});
+    if(!j.ok){ gSet(""); if(!quiet||j.erro==="limite") $("#s-err").textContent=gErro(j); return; }
+    gShow(j);
+  }catch(x){ $("#s-err").textContent="Não consegui falar com a planilha agora."; }
+}
+$("#s-refresh").addEventListener("click", function(){ $("#s-det").classList.add("hidden"); gLoad(false); });
+$("#s-out").addEventListener("click", function(){ gSet(""); initGestor(); });
+function gShow(j){
+  $("#s-lock").classList.add("hidden"); $("#s-main").classList.remove("hidden");
+  gestorLista=j.familias||[];
+  $("#s-count").textContent=j.total+" de "+j.max+" famílias";
+  var box=$("#s-list"); box.textContent="";
+  if(!gestorLista.length) note(box,"Nenhuma família cadastrada ainda.");
+  gestorLista.slice().sort(function(a,b){ return new Date(b.criada)-new Date(a.criada); }).forEach(function(f){
+    var row=mk("div","item"), who=mk("div","who");
+    who.appendChild(mk("b","","Família "+f.nome));
+    var sub=f.id+" · "+f.email+" · criada em "+fmtWhen(f.criada);
+    who.appendChild(mk("span","",sub));
+    var st=f.sorteio ? ("Sorteio "+f.sorteio.total+" pessoas · "+f.sorteio.revelaram+" revelaram · "+f.sorteio.desejos+" listas") : "Sem sorteio ainda";
+    var s2=mk("span","",st); s2.style.display="block"; who.appendChild(s2);
+    row.appendChild(who);
+    var b=mk("button","btn sm","Gerenciar"); b.type="button"; b.addEventListener("click", function(){ gOpen(f.id); });
+    row.appendChild(b); box.appendChild(row);
+  });
+}
+function copiar(txt, btn){
+  var ok=function(){ var o=btn.textContent; btn.textContent="✓ Copiado"; setTimeout(function(){ btn.textContent=o; },1500); };
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, function(){ prompt("Copie o link:", txt); });
+  else prompt("Copie o link:", txt);
+}
+function siteBase(){ return location.href.split("#")[0]; }
+function waShare(txt){ return "https://wa.me/?text="+encodeURIComponent(txt); }
+async function gOpen(id){
+  var det=$("#s-det"); det.classList.remove("hidden"); det.textContent=""; note(det,"Carregando…"); det.scrollIntoView({behavior:"smooth"});
+  var j;
+  try{ j=await api({acao:"gestorfam", g:gestorH, id:id}); }catch(e){ det.textContent=""; note(det,"Não consegui falar com a planilha agora.","bad"); return; }
+  if(!j.ok){ det.textContent=""; note(det,"Não achei essa família.","bad"); return; }
+  gRenderDet(j);
+}
+function gRenderDet(j){
+  var det=$("#s-det"); det.textContent="";
+  var titulo="Amigo Secreto da Família "+j.nome;
+  det.appendChild(mk("h2","","Família "+j.nome)); det.appendChild(mk("p","small muted",j.id));
+  var close=mk("button","btn ghost sm","Fechar"); close.type="button"; close.addEventListener("click", function(){ det.classList.add("hidden"); }); det.appendChild(close);
+
+  // painel do organizador
+  det.appendChild(mk("h3","","Painel do organizador"));
+  var orgLink=siteBase()+"#org."+j.id;
+  var r1=mk("div"); r1.style.cssText="display:flex;gap:10px;flex-wrap:wrap";
+  var ab=mk("a","btn ghost sm","Abrir painel"); ab.href=orgLink; ab.target="_blank"; ab.rel="noopener";
+  var cp=mk("button","btn ghost sm","Copiar link"); cp.type="button"; cp.addEventListener("click", function(){ copiar(orgLink, cp); });
+  var wa=mk("a","btn wa sm","Enviar no WhatsApp"); wa.href=waShare("Painel do "+titulo+":\n"+orgLink); wa.target="_blank"; wa.rel="noopener";
+  var em=mk("button","btn ghost sm","Reenviar e-mail ao organizador"); em.type="button";
+  var emMsg=mk("p","small muted"); 
+  em.addEventListener("click", async function(){ em.disabled=true; await post({tipo:"gestor_email", g:gestorH, familia:j.id}, false); emMsg.textContent="Pedido enviado para "+j.email+"."; em.disabled=false; });
+  [ab,cp,wa,em].forEach(function(b){ r1.appendChild(b); }); det.appendChild(r1); det.appendChild(emMsg);
+
+  // dados
+  det.appendChild(mk("h3","","Dados da família"));
+  var form=mk("form"); form.autocomplete="off";
+  function campo(lab, val, type, ph){ var f=mk("div","field"), l=mk("label","",lab), i=document.createElement("input"); i.type=type||"text"; i.value=val||""; if(ph) i.placeholder=ph; i.autocomplete="off"; f.appendChild(l); f.appendChild(i); form.appendChild(f); return i; }
+  var iN=campo("Sobrenome da família", j.nome), iS=campo("Subtítulo", j.subtitulo), iE=campo("E-mail do organizador", j.email, "email"), iP=campo("Nova senha do organizador (deixe vazio para não mudar)", "", "text", "mínimo 8 caracteres");
+  var sv=mk("button","btn sm","Salvar alterações"); sv.type="submit"; form.appendChild(sv);
+  var fm=mk("p","small"); form.appendChild(fm);
+  form.appendChild(mk("p","small muted","Trocar a senha impede abrir a Auditoria do sorteio anterior. O sorteio em si continua valendo e os links das pessoas seguem funcionando."));
+  form.addEventListener("submit", async function(e){
+    e.preventDefault(); fm.className="small"; fm.textContent="Salvando…"; sv.disabled=true;
+    var o={tipo:"gestor_editar", g:gestorH, familia:j.id, nome:iN.value.trim(), subtitulo:iS.value.trim(), email:iE.value.trim()};
+    if(iP.value){ if(iP.value.length<8){ fm.className="small bad"; fm.textContent="A senha precisa ter pelo menos 8 caracteres."; sv.disabled=false; return; } o.h=await sha("amigo-secreto-admin:"+j.id+":"+iP.value); }
+    await post(o, false);
+    var okv=false;
+    for(var k=0;k<6&&!okv;k++){ await sleep(1200); try{ var n=await api({acao:"gestorfam", g:gestorH, id:j.id}); if(n.ok&&n.nome===o.nome&&n.subtitulo===o.subtitulo&&n.email===o.email){ okv=true; } }catch(x){} }
+    if(okv && o.h){ try{ var lg=await api({acao:"login", id:j.id, h:o.h}); okv=!!lg.ok; }catch(x){} }
+    fm.className="small "+(okv?"ok":"bad"); fm.textContent=okv?"✓ Salvo."+(o.h?" Nova senha: "+iP.value:""):"Não consegui confirmar. Confira os dados e tente de novo.";
+    sv.disabled=false;
+    if(okv) gLoad(true);
+  });
+  det.appendChild(form);
+
+  // participantes
+  det.appendChild(mk("h3","","Participantes e links"));
+  if(!j.sorteio){ note(det,"Esta família ainda não fez sorteio."); }
+  else {
+    var lst=mk("div","list");
+    j.participantes.forEach(function(p){
+      var row=mk("div","item"+(p.revelou?" sent":"")), who=mk("div","who");
+      who.appendChild(mk("b","",p.nome));
+      who.appendChild(mk("span","", (p.revelou?"✓ Revelou em "+fmtWhen(p.revelou)+(p.salvou?" · salvou a imagem":""):"⏳ Ainda não revelou")+" · "+(p.desejo?"🎀 tem lista":"sem lista")));
+      row.appendChild(who);
+      if(p.sid){
+        var link=siteBase()+"#"+j.id+"."+p.sid;
+        var c=mk("button","btn ghost sm","Copiar link"); c.type="button"; c.addEventListener("click", function(){ copiar(link, c); });
+        var w=mk("a","btn wa sm","Enviar no WhatsApp"); w.target="_blank"; w.rel="noopener";
+        w.href=waShare("Oi, "+p.nome+"! 🎁\n\nVocê está no *"+titulo+"*!\n\nToque no link, digite o número do seu celular e descubra quem você tirou:\n"+link+"\n\n🤫 Não conte para ninguém!");
+        row.appendChild(c); row.appendChild(w);
+      } else row.appendChild(mk("span","small muted","sem link curto"));
+      lst.appendChild(row);
+    });
+    det.appendChild(lst);
+    det.appendChild(mk("p","small muted","Os links acima abrem a tela de cada pessoa, que ainda precisa digitar o próprio celular para ver quem tirou. Você não vê quem tirou quem."));
+
+    // listas de desejos (edição)
+    det.appendChild(mk("h3","","Listas de desejos"));
+    var areas=[];
+    j.participantes.forEach(function(p){
+      var box=mk("div","field"); box.appendChild(mk("label","",p.nome));
+      var ta=document.createElement("textarea"); ta.maxLength=500; ta.value=p.desejo; ta.style.minHeight="70px"; box.appendChild(ta);
+      var sb=mk("button","btn ghost sm","Salvar lista de "+p.nome); sb.type="button"; sb.style.marginTop="6px";
+      var mm=mk("span","small"); mm.style.marginLeft="8px";
+      sb.addEventListener("click", async function(){ sb.disabled=true; mm.className="small"; mm.textContent="Salvando…"; var ok=await post({tipo:"desejo", sorteio:j.sorteio, nome:p.nome, texto:ta.value.slice(0,500)}, false); mm.className="small "+(ok?"ok":"bad"); mm.textContent=ok?"✓ Salvo":"Não consegui salvar"; sb.disabled=false; });
+      box.appendChild(sb); box.appendChild(mm); det.appendChild(box);
+      areas.push({nome:p.nome, ta:ta});
+    });
+    var wb=mk("div"); det.appendChild(wb);
+    wishButtons(wb, function(){ return areas.map(function(a){ return {nome:a.nome, texto:a.ta.value}; }); }, titulo, j.subtitulo);
+  }
+
+  // apagar
+  det.appendChild(mk("h3","","Apagar família"));
+  det.appendChild(mk("p","small muted","Apaga a família, os sorteios, as revelações e as listas de desejos da planilha. Não dá para desfazer. Digite o código da família para confirmar."));
+  var di=document.createElement("input"); di.placeholder=j.id; di.autocomplete="off"; det.appendChild(di);
+  var db=mk("button","btn red sm","Apagar família"); db.type="button"; db.style.marginTop="8px";
+  var dm=mk("p","small");
+  db.addEventListener("click", async function(){
+    if(di.value.trim()!==j.id){ dm.className="small bad"; dm.textContent="Digite exatamente o código “"+j.id+"”."; return; }
+    db.disabled=true; dm.className="small"; dm.textContent="Apagando…";
+    await post({tipo:"gestor_apagar", g:gestorH, familia:j.id}, false);
+    var gone=false;
+    for(var k=0;k<6&&!gone;k++){ await sleep(1200); try{ var n=await api({acao:"gestorfam", g:gestorH, id:j.id}); if(!n.ok&&n.erro==="nf") gone=true; }catch(x){} }
+    if(gone){ det.classList.add("hidden"); gLoad(true); } else { dm.className="small bad"; dm.textContent="Não consegui confirmar. Atualize a lista."; db.disabled=false; }
+  });
+  det.appendChild(db); det.appendChild(dm);
 }
 
 route();
